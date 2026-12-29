@@ -1,0 +1,23 @@
+{
+  "name": "mirai-local",
+  "private": true,
+  "type": "module",
+  "workspaces": ["shared", "web", "server", "content", "ai", "tests"],
+  "engines": { "node": ">=24.12" },
+  "scripts": {
+    "dev": "node run.mjs",
+    "start": "node server/index.ts",
+    "server": "node server/index.ts",
+    "web": "vite",
+    "typecheck": "tsc --noEmit",
+    "build": "npm run typecheck && vite build",
+    "test": "node --test \"{tests,server,ai,content,shared}/**/*.{test.ts,qa.mjs,test.mjs}\" tests/network.mjs tests/v2.mjs tests/social.mjs",
+    "test:ui": "node --test tests/ui.mjs",
+    "verify": "npm run build && npm test && npm run test:ui"
+  },
+  "dependencies": {"react": "19.3.1", "react-dom": "19.3.1", "ws": "8.23.1"},
+  "devDependencies": {
+    "@types/node": "26.6.11", "@types/react": "19.3.3", "@types/react-dom": "19.3.0",
+    "playwright": "1.65.2", "typescript": "5.9.3", "vite": "6.4.6"
+  }
+}

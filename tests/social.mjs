@@ -1,0 +1,50 @@
+﻿import test from 'node:test'
+import assert from 'node:assert/strict'
+import {local,peer,team} from './local.mjs'
+import {readFileSync} from 'node:fs'
+test('social preferences, mutual friends, invite, report and block',async t=>{
+  const ctx=await local(t)
+  const [a,b,c]=await Promise.all([0,1,2].map(i=>peer(ctx,i)))
+  const id=a.s.me,other=b.s.me
+  const social=(p,to,action)=>p.send('social',{to,action})
+  assert.ok(a.s.social,'social unavailable')
+  const prefs={interest:'maps',skill:'beginner',intent:'chat'}
+  a.send('preferences',{preferences:prefs})
+  const visible=s=>s.players.find(x=>x.id===id)?.preferences
+  await b.until(s=>visible(s)?.interest==='maps')
+  assert.deepEqual(visible(b.s),prefs)
+  a.send('preferences',{preferences:{}})
+  await b.until(s=>!visible(s)?.interest)
+  social(a,other,'friend')
+  await b.until(s=>s.social.requests.some(x=>x.id===id))
+  assert.equal(b.s.social.friends.length,0)
+  social(b,id,'friend')
+  await a.until(s=>s.social.friends.some(x=>x.id===other))
+  await b.until(s=>s.social.friends.some(x=>x.id===id))
+  a.send('create')
+  await a.phase('home')
+  social(a,other,'invite')
+  await b.until(s=>s.social.invites.some(x=>x.code===a.s.code))
+  assert.equal(b.s.phase,'lobby')
+  assert.equal(c.s.social.invites.length,0)
+  b.send('join',{code:a.s.code})
+  await b.phase('home')
+  social(a,other,'report')
+  social(a,other,'block')
+  await a.until(s=>s.social.blocked.includes(other))
+  const db=JSON.parse(readFileSync(ctx.dir+'/checkpoint.json','utf8'))
+  const report=db.members.find(p=>p.id===id).reports.at(-1)
+  assert.deepEqual(Object.keys(report).sort(),['at','to'])
+  assert.equal(report.to,other)
+  assert.ok(!a.s.social.friends.some(x=>x.id===other))
+})
+test('3 country cap and 4 player cap',async t=>{
+  const ctx=await local(t)
+  const [a]=await team(ctx,[['CN','en'],['GB','zh'],['JP','en']])
+  const d=await peer(ctx,3,undefined,'FR')
+  await d.reject('join',{code:a.s.code},'COUNTRY_LIMIT')
+  const e=await peer(ctx,4)
+  e.send('join',{code:a.s.code})
+  await e.phase('home')
+  await d.reject('join',{code:a.s.code},'HOME_FULL')
+})

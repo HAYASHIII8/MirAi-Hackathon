@@ -1,0 +1,23 @@
+# Render Blueprint for MirAi local-first playtest service.
+# Deploy as a Free web service; GitHub push to main auto-deploys to the same
+# https://<service-name>.onrender.com URL. No paid resources are declared.
+services:
+  - type: web
+    name: mirai-night-train
+    runtime: node
+    plan: free
+    region: singapore
+    branch: main
+    autoDeploy: true
+    buildCommand: npm ci --ignore-scripts --offline=false --include=dev && npm run build
+    startCommand: node server/cloud.mjs
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      # Set this secret in Render Dashboard to the existing playtest password.
+      # It is intentionally not stored in the repository or Blueprint.
+      - key: MIRAI_ACCESS_PASSWORD
+        sync: false
+      - key: MIRAI_DATA_DIR
+        value: /tmp/mirai
