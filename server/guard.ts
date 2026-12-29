@@ -1,4 +1,8 @@
-import { isIP } from 'node:net';
+function ipVersion(addr: string): 0 | 4 | 6 {
+  if (/^(?:\d{1,3}\.){3}\d{1,3}$/.test(addr) && addr.split('.').every(n => +n <= 255)) return 4;
+  if (/^[0-9a-f:.]+$/i.test(addr) && addr.includes(':')) return 6;
+  return 0;
+}
 
 export class Rejection extends Error {}
 
@@ -24,8 +28,8 @@ export function plain(value: unknown, max: number): string {
 
 export function localIP(ip: string): boolean {
   const addr = ip.toLowerCase().replace(/^::ffff:/, '');
-  if (isIP(addr) === 6) return addr === '::1' || /^(?:f[cd]|fe[89ab])/.test(addr);
-  return isIP(addr) === 4 && /^(?:127\.|10\.|192\.168\.|172\.(?:1[6-9]|2\d|3[01])\.|169\.254\.)/.test(addr);
+  if (ipVersion(addr) === 6) return addr === '::1' || /^(?:f[cd]|fe[89ab])/.test(addr);
+  return ipVersion(addr) === 4 && /^(?:127\.|10\.|192\.168\.|172\.(?:1[6-9]|2\d|3[01])\.|169\.254\.)/.test(addr);
 }
 
 export function localOrigin(origin: string | undefined) {

@@ -26,3 +26,6 @@ playwright/.cache/
 *.pcm
 *.zip
 .mirai-test-*/
+.dev.vars*
+.wrangler/
+

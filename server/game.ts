@@ -21,13 +21,19 @@ function include(ids: string[], id: string) {
 }
 const spawn = {x:50,y:72};
 
+export interface GameStore {
+  homes: Map<string, Home>;
+  members: Map<string, Member>;
+  commit(): void;
+}
+
 export class Game {
-  private db: Checkpoint;
+  private db: GameStore;
   private online = new Map<string,Peer>();
   private queue = new Map<string,number>();
   private inbox = new Map<string,ChatMessage[]>();
 
-  constructor(dir: string) { this.db = new Checkpoint(dir); }
+  constructor(dir: string, db?: GameStore) { this.db = db ?? new Checkpoint(dir); }
 
   private player(id: string) { return this.db.members.get(id)!; }
   private run(h:Home,id:string) { return h.runs[h.current[id]]; }
