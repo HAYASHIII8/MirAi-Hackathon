@@ -1,0 +1,8 @@
+{
+  "name": "mirai-night-train-pages",
+  "pages_build_output_dir": ".",
+  "compatibility_date": "2026-12-29",
+  "services": [
+    { "binding": "WORKER", "service": "mirai-night-train" }
+  ]
+}
