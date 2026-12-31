@@ -18,6 +18,7 @@ export const words={
  next:five("下一步", "Next", "下一步", "次に", "다음"),
  find:five("高亮目标", "Highlight", "標示目標", "目印を表示", "목표 표시"),
  pinned:five("已高亮，点目标走近","Highlighted. Tap the target to walk over.","標好喇，撳目標行近","光った目印を押して近づこう","표시된 목표를 눌러 다가가세요"),
+ focusFind:five("按回车重新高亮，或用操作键", "Press Enter to highlight again, or use the action button.", "撳 Enter 再標示，或者用操作掣", "Enter で再表示するか、操作ボタンを使おう", "Enter로 다시 표시하거나 행동 버튼을 누르세요"),
  cancel:five("取消高亮", "Clear highlight", "取消標示", "表示を解除", "표시 해제"),
  inspect:five("调查", "Inspect", "調查", "調べる", "조사"),
  more:five("提示", "Hints", "提示", "ヒント", "힌트"),

@@ -14,7 +14,13 @@ export function TravelNote({step,chapter,target,menu,practice,finished}:Props) {
   if (!line || Math.floor(step/3)!==index) return null
   const translation=storyThread(step,menu,practice)
   return <details className="travel-note" key={step+'-'+target+'-'+menu} data-testid="passage">
-    <summary>
+    <summary onClick={e=>{
+      // Before native details activation, open means this pointer click closes the outer note.
+      if(!e.detail||e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||
+        !e.currentTarget.parentElement?.hasAttribute('open')||document.querySelector('dialog[open],[aria-modal=true]'))return
+      const action=e.currentTarget.closest('#map')?.querySelector<HTMLButtonElement>('[data-testid=interact][data-target]:enabled')
+      if(action?.getClientRects().length)action.focus()
+    }}>
       <span lang={target}>{line[0]}</span>
       <span className="travel-tab" lang={menu}>{labels.ask}</span>
     </summary>

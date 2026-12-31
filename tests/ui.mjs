@@ -99,8 +99,21 @@ test('two isolated Chromium contexts via Vite preview',async t=>{
       const id=p.states.at(-1).scene.items[0].id
       await click(p,'item-'+id)
       assert.equal(await p.locator('#found-'+id).count(),0)
-      await p.locator('[data-testid=interact][data-target="'+id+'"]').click()
-      await p.locator('#found-'+id).waitFor()
+      const action=p.locator('[data-testid=interact][data-target="'+id+'"]')
+      await action.waitFor()
+      const reads=()=>p.sent.filter(t=>t==='inspect').length
+      const before=reads()
+      if(p===a){
+        const locate=field(p,'motion-find')
+        if((await locate.getAttribute('aria-pressed'))!=='true') await locate.click()
+        assert.equal(await locate.getAttribute('aria-pressed'),'true')
+        await locate.click()
+        assert.equal(await locate.getAttribute('aria-pressed'),'false')
+        assert.equal(reads(),before)
+        await p.keyboard.press('e')
+      }else await action.click()
+      await p.locator('#found-'+id).waitFor({timeout:4000})
+      assert.equal(reads(),before+1)
     }
     await Promise.all(pages.map(inspect))
     await click(a,'split')

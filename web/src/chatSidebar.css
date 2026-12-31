@@ -9,6 +9,11 @@
  main[data-hub=game] #messages>.panel{flex:none;min-width:0}
  main[data-hub=game] #messages .chat .log{height:clamp(150px,25dvh,284px)}
 }
+/* Keep a partner's preceding report in view beside a multiline reply.
+   The sidebar still owns any overflow below the audio controls. */
+@media (min-width:1200px) and (min-height:750px){
+ main[data-hub=game]:is([data-phase=station],[data-phase=split],[data-phase=reunion]) #messages .chat .log{height:clamp(334px,38dvh,340px)}
+}
 main[data-hub] #messages .chat{
  gap:8px;padding:14px;min-width:0;border-top-color:#598d89;
 }

@@ -77,6 +77,7 @@ type BarProps=Omit<Context,'g'>&{
 }
 function GuideBar({task:t,menu:l,target,summary,topic,read=[],locate,pinned,showHelp,progressed,recorded,onOpenCases,post}:BarProps){
  const [page,open]=useState<0|1|2|3|4>(0)
+ const [findFocus,setFindFocus]=useState(false)
  const text=(k:Line)=>say(l,k)
  const m=t.marker
  const jump=summary?undefined:t.target
@@ -100,11 +101,22 @@ function GuideBar({task:t,menu:l,target,summary,topic,read=[],locate,pinned,show
      {t.counter&&<span className="mg-count">{text('team')} {t.counter}</span>}
     </span>
     {m&&<span className="mg-where" lang={target}>{m.arrow} {t.kind==='toward'?'':m.label}</span>}
-    <strong data-testid={post?'post-instruction':'motion-instruction'}>{pinned&&m&&!m.near?text('pinned'):t.kind==='toward'&&m
+    <strong data-testid={post?'post-instruction':'motion-instruction'}>{findFocus&&!pinned&&m?.near?text('focusFind'):pinned&&m&&!m.near?text('pinned'):t.kind==='toward'&&m
       ?say(l,'toward',{mark:'\uFFFC'}).split('\uFFFC').map((s,i)=><span key={i}>{i>0&&<span lang={target}>{m.label}</span>}{s}</span>):t.text}</strong>
    </div>}
    <div className="mg-tools">
-    {locate&&<button type="button" className="mg-find" data-testid="motion-find" aria-label={text(pinned?'cancel':'find')} onClick={locate} aria-pressed={!!pinned}>{pinned?'× ':'⌖ '}{text(pinned?'cancel':'find')}</button>}
+    {locate&&<button type="button" className="mg-find" data-testid="motion-find" aria-label={text(pinned?'cancel':'find')} aria-pressed={!!pinned}
+      onFocus={e=>setFindFocus(e.currentTarget.matches(':focus-visible'))} onBlur={()=>setFindFocus(false)}
+      onClick={e=>{
+       locate()
+       if(!pinned)return
+       // Keyboard and assistive activation keep focus here. A mouse unpin
+       // returns to the matching real action only. Never simulate a key or click.
+       if(e.detail===0){setFindFocus(true);return}
+       if(!m?.near||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return
+       const action=e.currentTarget.closest('#map')?.querySelector<HTMLButtonElement>('[data-testid=interact]:enabled')
+       if(action&&action.dataset.target===(m.id==='npc'?'clerk':m.id)&&action.getClientRects().length)action.focus()
+      }}>{pinned?'× ':'⌖ '}{text(pinned?'cancel':'find')}</button>}
     {jump&&<button type="button" data-testid="motion-go" onClick={()=>reveal(jump)}>{text('go')} ↓</button>}
     {showHelp&&<button type="button" data-testid={post?'post-guide-help':'motion-help'} aria-label={text(help?'close':'more')} aria-expanded={help} onClick={()=>open(help?0:1)}>？{text(help?'close':'more')}</button>}
     {!!read.length&&<button type="button" data-testid="motion-notes" aria-expanded={summary?undefined:page===4} onClick={review}>{text('notes')}</button>}

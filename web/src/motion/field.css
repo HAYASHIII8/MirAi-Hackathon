@@ -15,6 +15,11 @@
 .field-progress b{color:var(--brass)}
 .field-head button.case-entry{min-height:44px;border:1px solid #71c9bb;background:#254455;color:#cff8e6;padding:6px 11px;box-shadow:inset 0 -3px #193246}
 .field-head button.case-entry:hover{background:#325266}
+@media(min-width:1200px){
+ body:has(>.case-alert) .field-layout #map>.field-head:has(+.field-vote) .field-heading{
+  justify-content:flex-start;max-width:38%
+ }
+}
 .field-layout #map[data-h1-view=landscape]>.field-head{display:none}
 .field-layout .field-vote,.field-callout{color:var(--aqua);line-height:1.45;overflow-wrap:anywhere}
 .field-layout .field-vote{padding:12px 10px;background:#39304a;border-inline-start:4px solid var(--brass);margin-bottom:10px;flex-wrap:wrap}
@@ -43,6 +48,8 @@
 .field-layout .directions .near-action{min-width:0;max-width:100%;padding-inline:10px}
 .field-pad{flex-wrap:nowrap;flex:0 0 auto;gap:6px;margin-inline-start:auto}
 .field-layout #map .field-pad button:not(.stick){min-height:44px;min-width:44px;padding:6px;color:var(--aqua)}
+.field-layout #map .field-pad button.primary[data-testid=confirm-place]{color:#382039}
+.field-layout #map .field-pad button.primary[data-testid=confirm-place]:active{background:#ffce7c}
 .field-layout .field-pad button.stick{margin:0}
 .field-layout .field-pad button:not(.stick):active{background:#286363}
 .field-layout #map button:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
@@ -103,6 +110,10 @@
  width:max-content;min-width:calc(45 * var(--screen));max-width:var(--plate-width,calc(127 * var(--u)));
  line-height:1.25;word-break:normal;overflow-wrap:anywhere;white-space:normal;z-index:14;
 }
+/* Limit the station plate's lower edge to 15 scene cells below its
+   anchor. Leave space for the six-cell halo above the travellers' hair.
+   A short plate at a larger zoom keeps its original position. */
+.field-layout #map .scene [data-testid=item-sign]{translate:0 min(0px, calc(15px - 50%))}
 .field-layout #map .scene [data-testid=item-note]{left:var(--plate-x,calc(50% - 10px))!important;transform:translate(-100%,-100%)}
 .field-layout #map .scene [data-testid=item-switch]{left:var(--plate-x,calc(50% + 10px))!important;transform:translate(0,-100%)}
 .field-layout #map .scene .marker{background:#33273d;color:#ffdfa2;border:2px solid #d4a669;box-shadow:0 3px #241932}
