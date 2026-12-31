@@ -1,7 +1,9 @@
+import { Flow } from '../server/flow.ts'
+import { History } from '../server/history.ts'
 import { Game } from '../server/game.ts'
 import { parse } from '../server/protocol.ts'
 import { Budget, check, Rejection } from '../server/guard.ts'
-import { CloudCheckpoint } from './cloud-checkpoint.mjs'
+import { loadCheckpoint } from './cloud-checkpoint.mjs'
 
 const help = {
   WRONG_ANSWER: ['请与队友核对时间。', 'Check the time with your team.'],
@@ -18,16 +20,16 @@ export class GameRoom {
     this.env = env
     this.peers = new Map()
     state.blockConcurrencyWhile(async () => {
-      const save = await state.storage.get('save')
-      const db = new CloudCheckpoint(save, snapshot => {
-        try {
-          const pending = state.storage.put('save', snapshot)
-          if (typeof state.waitUntil === 'function') state.waitUntil(pending)
-        } catch {}
-      })
-      this.game = new Game(':memory:', db)
+      const db=await loadCheckpoint(state.storage)
+      const history=new History((q,...params)=>[...state.storage.sql.exec(q,...params)],
+        write=>state.storage.transactionSync(write))
+      this.game = new Game(db,history)
+      history.schedule=due=>state.waitUntil(state.storage.setAlarm(due))
+      history.wake()
     })
   }
+
+  async alarm(){this.game.expireVoices()}
 
   async fetch(request) {
     if (request.headers.get('Upgrade')?.toLowerCase() !== 'websocket') {
@@ -39,28 +41,45 @@ export class GameRoom {
     server.accept()
     const budget = new Budget()
     const peer = {
+      flow:new Flow(),
       close: () => { try { server.close(4001, 'Reconnected') } catch {} },
-      send: message => { try { server.send(JSON.stringify(message)) } catch {} }
+      send: message => {
+        peer.flow.send(message,!!peer.delta,server.bufferedAmount,value=>server.send(value),expire)
+      }
     }
     this.peers.set(server, peer)
     let cleaned = false
+    let seen=Date.now()
+    const expire=()=>{
+      try{server.close(1011,'Reconnect')}catch{}
+      cleanup()
+    }
+    const timer=setInterval(()=>{
+      if(!peer.member||peer.delta&&Date.now()-seen>90000)expire()
+    },20000)
     const cleanup = () => {
       if (cleaned) return
       cleaned = true
+      clearInterval(timer)
       this.peers.delete(server)
       try { this.game.disconnect(peer) } catch {}
     }
     server.addEventListener('close', cleanup)
     server.addEventListener('error', cleanup)
     server.addEventListener('message', event => {
+      if(cleaned)return
+      seen=Date.now()
+      let nonce;
       try {
         budget.take('frames', 120)
         check(typeof event.data === 'string', 'BINARY_FORBIDDEN')
         if (event.data.length > 12_000) budget.take('large', 4)
-        const msg = parse(event.data)
+        check(event.data.length<=430000,'INVALID_INPUT')
+        const msg = parse(event.data,value=>{nonce=value})
         switch (msg.type) {
           case 'move': budget.take('move', 65); break
           case 'mic': budget.take('mic', 30); break
+          case 'replay': budget.take('replay',8,10_000); break
           case 'voice': budget.take('voice', 4, 10_000); break
           case 'chat': budget.take('chat', 8); break
           case 'join': budget.take('join', 8, 10_000); break
@@ -70,14 +89,14 @@ export class GameRoom {
       } catch (err) {
         const code = err instanceof Rejection ? err.message : 'INTERNAL'
         if (code === 'INTERNAL') console.error('[net] handler', err instanceof Error ? err.name : 'failure')
-        const en = peer.member?.profile?.target !== 'zh'
+        const en = peer.member?.profile?.target === 'en'
         const message = help[code]?.[en ? 1 : 0] ?? (en ? 'Action unavailable.' : '当前无法执行该操作。')
-        peer.send({ type: 'error', code, message })
+        peer.send({ type: 'error', code,message,nonce})
         if (code === 'RATE_LIMIT') {
           try { budget.take('excess', 10) } catch { try { server.close(1008, 'Rate limit') } catch {} }
         }
       }
     })
-    return new Response(null, { status: 101, webSocket: client })
+    return new Response(null, { status: 101, webSocket: client, headers: { 'X-MirAi-Protocol':'motion-v1' } })
   }
 }

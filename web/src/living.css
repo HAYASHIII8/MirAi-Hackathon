@@ -1,0 +1,34 @@
+.playbar{margin:6px 0;gap:6px;flex-wrap:wrap}
+.playbar button{min-height:36px}
+.scene .prop:has(svg){border:0;background:none;box-shadow:none;outline:0;width:auto;height:auto;line-height:0}
+.scene .prop svg,.pose-layer svg{display:block;image-rendering:pixelated;width:auto;height:auto}
+.scene .prop:has(svg) svg{width:24px}
+.scene .prop.table svg{width:36px}
+.scene .prop.chair svg{width:32px}
+.scene .prop.sofa svg{width:72px}
+.scene .prop.rug svg{width:108px}
+.scene .prop.draft{pointer-events:none;opacity:.8;outline:3px dashed #ffe696;z-index:15}
+.scene .prop.draft.bad{outline-color:#ff4555}
+.scene .nameplate{padding:0;max-width:none;background:none;line-height:0}
+.scene .nameplate canvas{width:auto;height:auto}
+.walker.sit .person{transform:translateY(3px);clip-path:inset(0 0 7px 0)}
+.walker .pose-layer{position:absolute;bottom:5px;left:10px;width:8px;line-height:0;animation:reach 1s steps(3) infinite alternate}
+.walker .pose-layer svg{width:100%}
+.walker.right .pose-layer{left:auto;right:10px;scale:-1 1}
+.walker.sit .pose-layer{bottom:0;left:3px;width:10px;animation:takeSeat .3s steps(2)}
+.walker.hug .pose-layer{width:12px;left:8px;bottom:4px}
+.walker.hug.right .pose-layer{left:auto;right:8px;bottom:6px}
+.walker.tea .pose-layer{bottom:6px;animation:drink 1.8s steps(2) infinite alternate}
+.walker.admire .pose-layer,.walker.dance .pose-layer{bottom:14px;left:16px}
+.walker.admire .pose-layer{width:5px}
+.walker.dance.right .pose-layer{left:auto;right:16px}
+.walker.dance .person{animation:jig .6s steps(3) infinite alternate}
+.walker.dance.right .person{animation-delay:-.6s}
+.walker.left .pet{left:-14px}
+.walker.left span{left:6px;transform:translateX(-100%)}
+.walker.right span{left:10px;transform:none}
+@keyframes jig{to{transform:translateY(-3px)}}
+@keyframes reach{to{transform:translateY(-3px)}}
+@keyframes drink{to{transform:translate(-2px,-2px)}}
+@keyframes takeSeat{from{transform:translateY(-2px)}}
+@media(pointer:coarse){.playbar button{min-height:44px}}

@@ -1,47 +1,19 @@
-# Cloudflare 稳定部署（无需银行卡）
+# 运行与发布边界
 
-## 稳定入口
+本机运行见 [首页](../README.md)。生产配置和本机测试分离。不要把整份项目、存档或开发工具目录作为静态资源提供。
 
-- 长期试玩地址：**https://mirai-night-train-pages.pages.dev/**
-- 访问口令沿用原试玩口令；口令只存在 Cloudflare Worker secret `MIRAI_ACCESS_PASSWORD`，不写入仓库、文档或前端。
-- 保留功能：口令入口、六位房间码建房/加入、大厅/家园、分房隔离、文字/语音/麦克风、断线重连、纪念品回家、多章存档（Durable Object SQLite 持久化）。
+## Cloudflare
 
-## 架构
+保留根 wrangler.jsonc 中的原服务、ASSETS、ROOM、GameRoom 及迁移历史。cloudflare/pages/_worker.js 经 WORKER 服务绑定转发，包括 WebSocket。先校验访问配置、会话和来源，再访问游戏资源。部署环境通过受管秘密提供 MIRAI_ACCESS_PASSWORD。不要把它写入项目。登录表单只发往同源，失败次数按运行实例限制，不能替代边缘级流量控制。
 
-- **Worker `mirai-night-train`**（`worker/index.mjs`、`worker/game-room.mjs`、`worker/cloud-checkpoint.mjs`、`wrangler.jsonc`）：
-  - 静态构建资源 `dist/` 通过 Workers Assets 提供；
-  - 口令登录与 `/ws` 鉴权；`/healthz` 供平台健康检查；
-  - `/ws` 转发到单一 Durable Object `GameRoom`，复用现有 `server/game.ts` 等全部游戏逻辑；`CloudCheckpoint` 将存档写入 DO SQLite storage。
-- **Pages `mirai-night-train-pages`**（`cloudflare/pages/_worker.js`）：
-  - 通过 service binding `WORKER` 把 `pages.dev` 请求（含 WebSocket）转发到 Worker；
-  - 使用 `pages.dev` 域名是因为 `workers.dev` 在部分网络（含当前本地网络）TLS 被阻断；`workers.dev` 仅作内部部署地址。
-- 兼容性：`server/guard.ts` 去掉 `node:net` 依赖；`server/game.ts` 支持注入外部存储；`server/index.ts` 仅增加受信云网关门控；本地 `npm start`、`npm run verify` 行为不变。
+GameRoom 使用独立的 SQLite Durable Object 存储。不得跨项目复用命名空间、混用站点数据或重放旧库。旧存档格式和冷启动要求见 [恢复](CHECKPOINTS.md)。迁移前必须完成可还原备份和隔离演练。
 
-## 部署与自动部署
+## Node 托管
 
-- 首次手动部署（已执行）：
-  ```powershell
-  npm run build
-  npx wrangler deploy
-  ```
-- Cloudflare 控制台已将 Worker `mirai-night-train` 的 Builds 连接到 GitHub `HAYASHIII8/MirAi-Hackathon`、分支 `main`：
-  - Build command：`npm ci --include=dev && npm run build`
-  - Deploy command：`npx wrangler deploy`
-  - 之后 push 到 `main` 自动构建部署；`pages.dev` 地址固定不变。
-- Pages 代理为静态转发，仅在转发代码变动时需要重新发布：
-  ```powershell
-  npx wrangler pages deploy . --project-name mirai-night-train-pages --branch main --cwd cloudflare/pages
-  ```
-  Pages 项目的 Production branch 为 `main`；service binding `WORKER` → `mirai-night-train`。
-- 口令 secret 更新：
-  ```powershell
-  wrangler secret put MIRAI_ACCESS_PASSWORD
-  ```
+保留 render.yaml 的健康检查、构建和启动入口。server/cloud.mjs 读取受信主机、来源及外部访问配置。本机开发服务不能作为公开门禁。持久化目录必须单独配置和备份。
 
-## 已验证
+## 变更前
 
-- 外部访问 `https://mirai-night-train-pages.pages.dev/` 与 `/healthz` 均 HTTP 200；
-- 公网双人完整流程（建房/六码/聊天/分房/语音麦克风/断线 token 重连/2205/回家挂票）通过；
-- 重新部署 Worker 后原 token 恢复身份、`home`、纪念品与摆放、重启后聊天通过（DO SQLite 持久化）；
-- 本地 `npm run typecheck`、`node --test tests/network.mjs` 通过；`wrangler dev` 本地 Worker+DO 流程与重启恢复通过。
-- 临时 Serveo 隧道仅作备用；长期使用以上 `pages.dev` 地址。
+仓库原部署记录写明 Cloudflare Worker Builds 曾关联 main，并在推送后构建部署。render.yaml 也为 main 设置了 autoDeploy。这里保留既有记录，未核验当前控制台。即使不重新发布 Pages，后端更新仍可能改变代理后的访问结果。预览分支也可能关联外部构建，切换分支不代表隔离了部署。
+
+前后端必须同步更新。入口标记不能代替连接协商，应验证客户端收到 listenScope 并正确处理带编号的批准和拒绝。回退前核实存储版本、备份、读写方与连接状态，不能把旧 save 当作持续更新的备份。未经确认不要触发线上构建或数据迁移。

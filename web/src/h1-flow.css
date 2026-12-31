@@ -1,0 +1,86 @@
+/* Keep the keyboard shortcuts without a second visible navigation bar. */
+.game-skips a{position:absolute;inset-inline-start:-10000px}
+.game-skips a:focus{position:fixed;inset:8px auto auto 8px;z-index:30;background:#24213a;outline:2px solid #aff0dc;min-height:44px}
+main[data-hub] header .hub-room{display:inline-flex;align-items:center;gap:6px;min-width:0;color:#ffdc9c}
+main[data-hub] header .hub-room span{display:inline;color:#b6e8de;letter-spacing:0}
+.hub-room button{padding-inline:10px}
+.hub-room b{letter-spacing:1px}
+.home-tools{display:flex;align-items:flex-start;flex-wrap:wrap;gap:8px}
+.home-tools .coach-anchor:has(.coach-card),.friend-poses[open]{flex-basis:100%}
+.friend-poses summary{font-size:14px;min-height:44px;cursor:pointer;color:#d4c6e6}
+.friend-poses summary:after{content:' ▾';padding-left:4px}
+.friend-poses[open] summary:after{content:' ▴'}
+main #case .playbar{margin:0;padding:0}
+main #case .playbar b{overflow-wrap:anywhere}
+.leave-confirm{display:grid;gap:12px;color:#ffd2bd;border-top:2px solid #865c66;padding-top:12px}
+.leave-confirm button{justify-self:end;color:#ffe5d6;background:#73364b}
+#messages [data-testid=leave]{background:transparent;color:#ffbdaa}
+.chat .dm-route,.dm-recipient,.group-audio{display:flex;align-items:center;gap:8px}
+.chat .dm-route{justify-content:space-between}
+.chat .dm-route small{font-size:14px;color:#c4bcdb;line-height:1.35}
+.chat .dm-route button{flex:none;background:#204454;color:#acf1e0;border-color:#518289;padding-inline:8px}
+.chat .dm-recipient{color:#99e6d6;gap:5px;font-size:14px;margin:0;min-width:0;white-space:nowrap}
+.dm-recipient bdi{overflow:hidden;text-overflow:ellipsis;color:#fff1c7}
+.dm-recipient span{color:#c9beda}
+.chat-privacy{border-top:1px solid #645b7b}
+.chat-privacy summary{font-size:14px;cursor:pointer;color:#cdc4e1}
+.chat-privacy summary:before{content:'+ ';color:var(--gold);padding-right:6px}
+.chat-privacy[open] summary:before{content:'− '}
+.chat-privacy small{display:block;color:#d8cee8}
+/* A tap focuses a control before the click. Never move the button between
+   those events by shrinking the log on :focus-within. dvh handles resizing. */
+main[data-hub] .chat .log{overscroll-behavior:contain;max-height:none}
+main[data-hub=social] .chat[data-private=true] .log{height:clamp(142px,calc(100dvh - 365px),560px)}
+main[data-hub=social] .chat[data-private=true]:focus-within .log{max-height:clamp(142px,calc(100dvh - 365px),560px)}
+main[data-hub=social] .chat[data-private=true]:has(.coach-card) .log{height:clamp(88px,20dvh,190px)}
+main[data-hub=social]:has(.group-audio) .chat[data-private=true] .log{height:clamp(110px,calc(100dvh - 455px),490px)}
+.group-audio{grid-column:1/-1;flex-wrap:wrap;justify-content:space-between;gap:6px 12px;margin-bottom:8px;background:#302945;border:1px solid #bf9174;padding:6px 10px}
+.group-audio span{flex:1 1 152px;overflow-wrap:anywhere;font-size:14px;color:#ffe4a2}
+.group-audio .hub-capture{background:#7d3345}
+.hub-threads button b,.hub-thread-title b{overflow-wrap:anywhere}
+@media(max-width:760px){
+ main[data-hub] header .hub-room{font-size:14px}
+ main[data-hub=game] header .hub-room b{letter-spacing:0}
+ main[data-hub=game] header .hub-room button{padding:4px 7px;font-size:14px}
+ main[data-hub=social] .chat[data-private=true] .mail-switch{display:none}
+ main[data-hub=social] #messages .chat[data-private=true]{gap:8px}
+ main[data-hub=social] .hub-thread-title button{flex:none}
+ main[data-hub=social] .chat .dm-route button{font-size:14px}
+ main[data-hub=social] .hub-thread-title b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ main[data-hub] .hub-world #map>.row:first-child{padding-bottom:7px}
+ main[data-hub] #case .departure select{flex:1 1 120px;min-width:0}
+ main[data-hub] #case .departure>small{min-height:0}
+ main[data-hub] #case .departure>details{flex-basis:100%}
+}
+@media(max-width:380px){
+ .hub-room button{padding-inline:5px}
+ main[data-hub] header .hub-room{gap:4px}
+ main[data-hub] .chat .dm-route small{font-size:13px}
+ main[data-hub=game][data-phase=home] #map>.row:first-child{gap:4px}
+ main[data-hub=game][data-phase=home] #map>.row:first-child h2{font-size:18px}
+ main[data-hub=game][data-phase=home] #map>.row:first-child small{font-size:14px}
+ main[data-hub=game][data-phase=home] .tidal-entry{padding-inline:7px;font-size:14px}
+ main[data-hub] #case .departure{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px}
+ main[data-hub] #case .departure>:is(small,details){grid-column:1/-1}
+ main[data-hub] #case .departure>button{font-size:14px}
+ main[data-hub] #case .departure select{width:100%;padding-inline:4px;font-size:14px}
+ main[data-hub] #case .departure button{padding-inline:6px}
+}
+
+/* The actual header, warning and dock heights vary with language and insets.
+   Give the remaining space to conversation history, never to a fixed spacer. */
+@media(max-width:760px){
+ main[data-hub=social][data-reading=true][data-folder=talk]:has(.chat[data-private=true]){
+  display:flex;flex-direction:column;
+  min-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  padding-bottom:calc(var(--dock) + 12px)
+ }
+ main[data-hub=social][data-reading=true] :is(.hub-world,.hub-world>.layout,#messages):has(.chat[data-private=true]),
+ main[data-hub=social][data-reading=true] #messages .chat[data-private=true]{
+  display:flex;flex-direction:column;flex:1 0 auto;margin-bottom:0
+ }
+ main[data-hub=social][data-reading=true] #messages .chat[data-private=true] .log{
+  flex:1 0 110px;min-height:110px;height:0;max-height:none
+ }
+}
+.group-audio{position:sticky;top:env(safe-area-inset-top);z-index:12;max-height:32dvh;overflow:auto}

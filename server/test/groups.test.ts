@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { setup } from './client.ts';
+import { setup, prepare, explore } from './client.ts';
 
 test('blocked match is atomic; eligible partners can still enter temporary teams without becoming friends',async t=>{
   const env=await setup(t);
@@ -58,8 +58,10 @@ test('3 countries, 2+1+1, group chat and private text only, home cap and movemen
   assert.equal(await e.error('join',{code}),'COUNTRY_LIMIT');
   await b.state('join',{code});
   assert.equal(await e.error('join',{code}),'HOME_FULL');
+  await prepare([a,b,c,d]);
   await a.state('start',{},s=>s.phase==='station');
   assert.equal((await b.sync()).players.length,4);
+  await explore([a,b,c,d]);
   await a.state('split',{},s=>s.phase==='split');
   const states=await Promise.all([a,b,c,d].map(p=>p.sync()));
   assert.deepEqual(states.map(s=>s.room),['control','control','platform','archive']);
@@ -78,7 +80,10 @@ test('four-way matching skips invalid draws and separates same-country different
   const fifth=await client('E','CN','zh');
   const team=await fifth.state('match',{size:4},s=>!!s.code);
   assert.equal(new Set(team.players.map(p=>p.country)).size,3);
+  const members=[...all,fifth].filter(p=>team.players.some(m=>m.id===p.id))
+  await prepare(members)
   await fifth.state('start',{},s=>s.phase==='station');
+  await explore(members)
   await fifth.state('split',{},s=>s.phase==='split');
   const states=await Promise.all([...all,fifth].map(c=>c.sync()));
   const joined=states.filter(s=>s.code);
@@ -97,19 +102,24 @@ test('four peers 2+2, independent squad and home channels, resume original, offl
   const other=await d.state('create',{},s=>!!s.code);
   assert.equal(other.messages.length,0);
   assert.equal(await b.error('switchHome',{code:other.code}),'NOT_MEMBER');
+  await prepare([a,b]);
   await a.state('start',{mode:'dynamic'},s=>s.phase==='station');
+  await explore([a,b]);
   const original=await a.state('split',{},s=>s.phase==='split');
   const back=await c.state('switchHome',{code},s=>s.code===code);
   assert.equal(back.messages[0].text,'offline message');
   const audio=Buffer.alloc(320,17).toString('base64');
-  c.send('mic',{audio});c.send('voice',{audio});
+  assert.equal(await c.error('mic',{audio}),'MIC_CLOSED');
+  assert.equal(await c.error('voice',{audio}),'VOICE_CONFIRM_REQUIRED');
   await c.state('chat',{text:'home only'},s=>s.messages.length===2);
   await a.state('chat',{text:'case only'},s=>s.messages.length===1);
   assert.deepEqual((await a.sync()).messages.map(m=>m.text),['case only']);
   assert.ok(!a.frames.some(m=>m.type==='voice'||m.type==='mic'));
   assert.equal((await c.sync()).messages.length,2);
   await d.state('switchHome',{code},s=>s.code===code);
+  await prepare([a,b,c,d]);
   await c.state('start',{},s=>s.phase==='station');
+  await explore([a,b,c,d]);
   await c.state('split',{},s=>s.phase==='split');
   for (const p of [a,b,c,d]) {
     const state=await p.sync();
@@ -118,6 +128,7 @@ test('four peers 2+2, independent squad and home channels, resume original, offl
     assert.equal(state.room,[a,b].includes(p)?'control':'platform');
   }
   for (const peer of [c,d]) await peer.state('switchHome',{code:null},s=>!s.code);
+  await prepare([a,b]);
   const resumed=await a.state('start',{mode:'dynamic'},s=>s.mode==='dynamic');
   assert.deepEqual(resumed.scene,original.scene);
   assert.deepEqual(resumed.messages.map(m=>m.text),['case only']);

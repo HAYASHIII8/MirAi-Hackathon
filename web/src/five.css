@@ -1,0 +1,20 @@
+html:lang(ja),[lang=ja]{font-family:"Yu Gothic UI","Hiragino Sans","Noto Sans JP",system-ui,sans-serif;line-break:strict}
+html:lang(ko),[lang=ko]{font-family:"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+:where(html:lang(ja),html:lang(ko)) :is(button,label,summary,select,input,textarea){font-family:inherit;overflow-wrap:anywhere}
+:where([lang=ja],[lang=ko]) :where(h3,p,button){line-height:1.45}
+[data-testid=practice]{background:#f8efd3;color:#352532;padding:10px;border-radius:6px;display:grid;gap:7px}
+#map[data-h1-view=landscape] .h1-controls .h1-chat{width:84px;padding-inline:3px;font-size:14px}
+#map[data-h1-view=landscape] .h1-controls .h1-pet{width:94px;padding-inline:3px;font-size:14px}
+#map[data-h1-view=landscape] .h1-controls .h1-objective{max-width:calc(100% - 270px)}
+#map[data-h1-view=portrait] .marker:lang(ko){word-break:keep-all;padding-inline:4px}
+.coach-card [data-testid=practice] button{color:#fff4dd;background:#393055;margin:2px;max-width:calc(100% - 4px)}
+.coach-card [data-testid=practice] button[aria-pressed=true],.coach-card [data-testid=practice] [data-testid=practice-next]{background:#175b54;color:#fff;opacity:1}
+.coach-card [data-testid=practice] small{color:#634654}
+.coach-card [data-testid=practice] textarea{width:100%;max-width:100%;min-height:78px;padding:8px;background:white;color:#30243a;font:inherit;border:2px solid #725579}
+.coach-card [data-testid=practice] [role=status]{color:#773f34}
+.coach-card [data-testid=practice] [data-kind]{padding:9px 11px;background:#e2e9ed;color:#243544;border-inline-start:4px solid #45607b;line-height:1.55}
+.coach-card [data-testid=practice] [data-kind=review]{background:#f6e3bc;color:#623813;border-color:#9c6621}
+.coach-card [data-testid=practice] [data-match=true]{color:#175b54}
+[data-testid=practice] p{margin:0;color:inherit}
+[data-testid=practice] button{white-space:normal;max-width:100%;margin:2px}
+[data-testid=practice] [aria-pressed=true]{outline:2px solid #12645e}

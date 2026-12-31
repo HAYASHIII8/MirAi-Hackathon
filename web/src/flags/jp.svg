@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 30 20" width="900" height="600">
+  <title>日本</title>
+  <path fill="#fff" d="M0 0H30V20H0Z"/>
+  <circle fill="#bc002d" cx="15" cy="10" r="6"/>
+</svg>

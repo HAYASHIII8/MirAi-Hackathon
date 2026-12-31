@@ -1,4 +1,5 @@
-﻿import test from 'node:test'
+import {scheduled} from './clock.ts'
+import test from 'node:test'
 import assert from 'node:assert/strict'
 import {object,plain} from '../server/guard.ts'
 import {getScene,checkAnswer,getReward} from '../content/index.ts'
@@ -12,7 +13,7 @@ test('plain rejects images',()=>{
   for(const s of ['data:image/png;base64,AA==','<img src=x>','a.png','![x](a)']) assert.throws(()=>plain(s,100))
 })
 test('Midnight Train answer and isolation',()=>{
-  for(const a of ['2205','22:05']) assert.equal(checkAnswer(1,a),true)
+  for(const a of [scheduled(1),scheduled(1,':')]) assert.equal(checkAnswer(1,a),true)
   for(const a of ['2140','2204','2206','22:5','']) assert.equal(checkAnswer(1,a),false)
   assert.equal(getReward(1).id,'ticket')
   const a=JSON.stringify(getScene(1,'split','control','en'))
@@ -22,13 +23,13 @@ test('Midnight Train answer and isolation',()=>{
   assert.match(b,/二十五|25/)
   assert.doesNotMatch(b,/9:40|21:40|22:?05/)
 })
-test('chapter 1 and 2 bilingual scene fields',()=>{
+test('chapter 1 and 2 five-language scene fields',()=>{
   for(const n of [1,2]) for(const l of LANGUAGES) for(const p of ['station','split','reunion','solved'] as const)
     for(const r of p==='split'?ROOMS:[null]){
       const s=getScene(n,p,r,l)
       assert.ok(s.items.length)
       for(const x of [s.title,s.task,...s.items.flatMap(i=>[i.label,i.text])]){
-        assert.match(x,l==='zh'?/\p{Script=Han}/u:/[a-z]/i)
+        assert.match(x,l==='en'?/[a-z]/i:l==='ko'?/\p{Script=Hangul}/u:l==='ja'?/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u:/\p{Script=Han}/u)
         if(l==='en') assert.doesNotMatch(x,/\p{Script=Han}/u)
       }
     }
@@ -64,7 +65,7 @@ test('canonical case, one accepted minute, subjects must consent',()=>{
     const time=String(Math.floor(i/60)).padStart(2,'0')+String(i%60).padStart(2,'0')
     if(validateAnswer(c,time,1)) accepted.push(time)
   }
-  assert.deepEqual(accepted,['2205'])
+  assert.deepEqual(accepted,[scheduled(1)])
   assert.equal(validateCase({...c,evidence:c.evidence.slice(1)},1),false)
   c.evidence[0].text.en='changed'
   assert.equal(validateCase(c,1),false)

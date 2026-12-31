@@ -1,7 +1,8 @@
-﻿import test from 'node:test'
+import {scheduled} from './clock.ts'
+import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {local,peer,team} from './local.mjs'
+import {local,peer,team,readyTeam,inspectStation} from './local.mjs'
 const cn=['CN','en'],gb=['GB','zh'],jp=['JP','en']
 const phase=(all,name)=>Promise.all(all.map(p=>p.phase(name)))
 test('real WS: invitation, media, private evidence, reconnect, reward and restart',async t=>{
@@ -10,9 +11,10 @@ test('real WS: invitation, media, private evidence, reconnect, reward and restar
   const outsider=await peer(ctx,3)
   const id=a.s.me
   assert.notEqual(id,b.s.me)
+  await readyTeam([a,b])
   a.send('start')
   await phase([a,b],'station')
-  for(const p of [a,b]) p.send('inspect',{id:p.s.scene.items[0].id})
+  for(const p of [a,b]) await p.inspect(p.s.scene.items[0].id)
   await Promise.all([a,b].map(p=>p.until(s=>s.inspected.length)))
   b.send('split')
   await phase([a,b],'split')
@@ -21,19 +23,25 @@ test('real WS: invitation, media, private evidence, reconnect, reward and restar
   assert.doesNotMatch(JSON.stringify(a.log),/二十五分钟|twenty.five minutes/)
   assert.doesNotMatch(JSON.stringify(b.log),/9:40 p.m.|21:40/)
   await a.reject('inspect',{id:b.s.scene.items[0].id},'INVALID_ITEM')
-  await a.reject('answer',{answer:'2205'},'WRONG_PHASE')
+  await a.reject('answer',{answer:scheduled(1)},'WRONG_PHASE')
   await a.reject('chat',{text:'data:image/png;base64,AA=='},'IMAGE_FORBIDDEN')
   await a.reject('chat',{text:'text',attachment:'x'},'IMAGE_FORBIDDEN')
   await a.reject('voice',{audio:'iVBORw0KGgo='},'IMAGE_FORBIDDEN')
   await a.reject('binary',{},'BINARY_FORBIDDEN')
   const audio=Buffer.alloc(320,7).toString('base64')
-  for(const type of ['voice','mic']){
-    a.send(type,{audio})
-    await b.until(()=>b.log.some(x=>x.type===type&&x.audio===audio&&x.from===id),type)
-  }
+  b.send('listen',{on:true,scope:b.s.hearing.scope})
+  await a.until(s=>s.hearing.listeners.length===1)
+  a.send('openMic',{scope:a.s.hearing.scope})
+  await a.until(()=>a.log.some(m=>m.type==='armed'))
+  a.send('mic',{grant:a.log.find(m=>m.type==='armed').grant,audio})
+  await b.until(()=>b.log.some(m=>m.type==='mic'&&m.from===id&&m.audio===audio))
+  a.send('voice',{audio,nonce:'clip-test',channel:a.s.channel,recipients:[b.s.me]})
+  await b.until(s=>s.messages.some(m=>m.voice))
+  b.send('replay',{id:b.s.messages.find(m=>m.voice).id})
+  await b.until(()=>b.log.some(m=>m.type==='voice'&&m.from===id&&m.audio===audio))
   a.send('chat',{text:'自由交流 OK'})
   await b.until(s=>s.messages.some(m=>m.text==='自由交流 OK'))
-  for(const p of [a,b]) p.send('inspect',{id:p.s.scene.items[0].id})
+  for(const p of [a,b]) await p.inspect(p.s.scene.items[0].id)
   await Promise.all([a,b].map(p=>p.until(s=>s.inspected.length)))
   a.send('hint',{level:1})
   await a.until(()=>a.log.some(x=>x.type==='hint'))
@@ -51,8 +59,8 @@ test('real WS: invitation, media, private evidence, reconnect, reward and restar
   b.send('reunite')
   await phase([a,b],'reunion')
   await a.reject('answer',{answer:'2140'},'WRONG_ANSWER')
-  a.send('answer',{answer:'22:05'})
-  b.send('answer',{answer:'2205'})
+  a.send('answer',{answer:scheduled(1,':')})
+  b.send('answer',{answer:scheduled(1)})
   await phase([a,b],'solved')
   a.send('home')
   await phase([a,b],'home')
@@ -75,8 +83,10 @@ for(const [name,profiles,sizes] of [['same',[cn,cn],[1,1]],['two countries',[cn,
   test('WS random '+name,async t=>{
     const ctx=await local(t)
     const all=await team(ctx,profiles,true)
+    await readyTeam(all)
     all[0].send('start')
     await phase(all,'station')
+    await inspectStation(all)
     all[1].send('split')
     await phase(all,'split')
     const rooms=Object.groupBy(all,p=>p.s.room)

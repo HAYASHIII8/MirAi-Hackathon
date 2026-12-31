@@ -2,6 +2,7 @@ import type {Scene, Profile, Language} from '../shared/index.ts'
 import {cats, languages, pair, prompts} from '../content/catalog.ts'
 import type {Review, Companion} from './profile.ts'
 import {assignments, type Focus} from './profile.ts'
+import {storyCue} from './coachCues.ts'
 export * from './profile.ts'
 export {selectCat} from '../content/catalog.ts'
 
@@ -12,7 +13,9 @@ export interface Lesson {
   profile:Profile
   level:Level
   skill?:Skill
+  bodyOnly?:boolean
   tone?:Companion['tone']
+  storyStep?:number
 }
 export type Tutor = (input:Lesson)=>string
 
@@ -20,7 +23,7 @@ export type Tutor = (input:Lesson)=>string
 const lessons = {
   direction:[
     pair('找方位词。','Find the direction words.'),
-    pair('“在……以北”表示相对位置。','“North of” gives a position relative to a landmark.'),
+    pair('“从……往……走”先说起点，再说方向。','“From …, head …” gives a starting point and direction.','「由……向……行」先講起點，再講方向。'),
     pair('先描述起点，再让伙伴逐步复述方向。','Describe the starting point. Have your partner repeat each direction in order.')
   ],
   sequence:[
@@ -30,7 +33,7 @@ const lessons = {
   ],
   date:[
     pair('留意日期的单位。','Look for date units.'),
-    pair('“在……之前”表示位置或时间更靠前。','“Before” can refer to position or time.'),
+    pair('“……指的是哪一项？”用来核对日期里的单位。','Ask “What does … stand for?” to check a date unit.','問「……係指邊一項？」嚟核對日期單位。'),
     pair('向同伴问清记录方式，别根据国籍猜测。','Ask how the date was recorded. Check the evidence instead of guessing.')
   ],
   agreement:[
@@ -69,25 +72,30 @@ const lessons = {
     pair('问同伴：“你读到的是时刻，还是时长？”','Ask your partner, “Did you find a time or a duration?”')
   ]
 }
-export const getCatHint:Tutor = ({scene,profile,level,skill='intermediate',tone})=>{
+function fallbackSteps(scene:Scene){
+  const text = scene.items[0]?.text ?? ''
+  const key = /原本喺|原定于|予定だった|예정이었|was due to/.test(text) ? 'schedule'
+    : /遲咗|押後|晚了|推迟|分遅れ|늦었|was delayed/.test(text) ? 'delay'
+    : /時區|时区|時差|시차|time zone/.test(text) ? 'zone'
+    : /淨係生效|只生效|一度だけ|한 번뿐|applied once/.test(text) ? 'once'
+    : /地圖|橋頭|月台編號|地图|入口|桥头|站台编号|entrance|bridge|hidden platform/i.test(scene.task) ? 'direction'
+    : /先後|次序|先后|顺序|chronological|in order/i.test(scene.task) ? 'sequence'
+    : /日期|年份|date|year/i.test(scene.task) ? 'date'
+    : /約定|雙方|约定|双方|心愿|promise|agree|wishes/i.test(scene.task) ? 'agreement'
+    : /實際|实际|実際|실제|actual/.test(scene.task + text) ? 'common' : 'field'
+  return lessons[key]
+}
+export const getCatHint:Tutor = ({scene,profile,level,skill='intermediate',tone,bodyOnly,storyStep})=>{
   const {target,cat} = profile
   const companion = cats[cat]
   if (!languages.includes(target) || !companion || !Number.isInteger(cat) || ![1,2,3].includes(level)) throw new RangeError('Bad lesson')
-  const text = scene.items[0]?.text ?? ''
-  const key = /原定于|was due to/.test(text) ? 'schedule'
-    : /晚了|推迟|was delayed/.test(text) ? 'delay'
-    : /时区|time zone/.test(text) ? 'zone'
-    : /只生效|applied once/.test(text) ? 'once'
-    : /地图|入口|桥头|站台编号|entrance|bridge|hidden platform/i.test(scene.task) ? 'direction'
-    : /先后|顺序|chronological|in order/i.test(scene.task) ? 'sequence'
-    : /日期|年份|date|year/i.test(scene.task) ? 'date'
-    : /约定|双方|心愿|promise|agree|wishes/i.test(scene.task) ? 'agreement'
-    : /实际|actual/.test(scene.task + text) ? 'common' : 'field'
-  const steps = lessons[key]
+  const cue=storyCue(storyStep)
+  const steps=cue?[cue.brief,cue.frame,cue.guide]:fallbackSteps(scene)
   const guidance = skill === 'beginner' ? steps.slice(0,level) : [steps[level-1]!]
   if (skill === 'advanced') guidance.push(pair('换一种说法，保留原意。','Paraphrase without changing the meaning.'))
   const greeting = tone==='curious' ? pair('你注意到了什么？','What did you notice?')
     : tone==='gentle' ? pair('慢慢来。','Take your time.') : companion.greeting
+  if(bodyOnly)return guidance.map(line=>line[target]).join(' ')
   return [companion.name[target],greeting[target],...guidance.map(line=>line[target])].join(' ')
 }
 
@@ -98,7 +106,7 @@ export function getHint(scene:Scene,profile:Profile,level:Level):string {
 function reviewSummary(target:Language, highest:0|Level):string {
   if (!languages.includes(target) || ![0,1,2,3].includes(highest)) throw new RangeError('Invalid review')
   return [
-    pair('本次未使用提示。','No hints used.'),
+    pair('本次未请求案件线索提示。','No case clue hints requested.','今次冇要求案件線索提示。'),
     pair('使用了关键词提示。','You used a keyword hint.'),
     pair('使用了句型提示。','You used a grammar hint.'),
     pair('使用了详细提示。','You used a detailed hint.')
@@ -113,7 +121,7 @@ export function getReview(target:Language, highest:0|Level):string {
     pair('下次先自己划分句子。','Try breaking up the next sentence independently.'),
     pair('下次先用自己的话向伙伴复述。','Next time try retelling the clue in your own words first.')
   ][highest]![target]
-  return summary + (target==='en'?' ':'') + prompt
+  return summary + (target==='en'||target==='ko'?' ':'') + prompt
 }
 
 // Pass the just-completed zero-based story step, before advancing the checkpoint.
@@ -128,7 +136,7 @@ export function getNextGuide(target:Language, highest:number, step?:number, focu
   const next = highest===0
     ? pair('下次挑战：请伙伴说出理由。','Next challenge: ask a partner to explain why.')[target]
     : pair('下一局先独立尝试：','Try this independently next round: ')[target] + assignments[skill][target]
-  return reviewSummary(target,highest as 0|Level)+(target==='en'?' ':'')+next
+  return reviewSummary(target,highest as 0|Level)+(target==='en'||target==='ko'?' ':'')+next
 }
 
 export interface LearningRecord {

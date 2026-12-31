@@ -1,0 +1,121 @@
+/* The same world and composer remain mounted across all three destinations. */
+main[data-hub]{--rail:94px;--dock:0px;width:min(1220px,calc(100% - var(--rail) - 36px));margin-inline:auto;
+ position:relative;left:calc(var(--rail)/2);padding-bottom:calc(40px + var(--dock))}
+main[data-hub] [hidden]{display:none!important}
+main[data-hub] .profile-access{display:flex;position:static;min-height:60px;gap:10px;margin:0 0 8px;background:none}
+.profile-access .hub-room{color:#aeefdb;letter-spacing:0;font-size:16px;display:inline}
+main[data-hub] header .grow{display:block}
+main[data-hub] header .hub-capture{background:#7d3345}
+.practice-select,.practice-language,.practice-flags,header .practice-language,header .practice-language span{display:inline-flex;align-items:center;gap:10px;min-width:0;vertical-align:middle;letter-spacing:0}
+.practice-select{display:flex}
+.practice-select select{min-width:0;flex:1}
+.practice-language,.profile-access .practice-language span{font-size:16px;font-weight:500;color:#f9eace;white-space:nowrap}
+.practice-flags{position:relative;flex:none;line-height:1}
+.practice-flags img{display:block;height:24px;width:auto;box-shadow:0 0 0 1px #e3b49966}
+.practice-language[data-language=yue] .practice-flags{padding:0 17px 8px 0}
+.practice-flags img+img{height:18px;position:absolute;right:0;bottom:0;box-shadow:0 0 0 1px #2a2241}
+.practice-select .practice-flags img:first-child{height:30px}
+.practice-select .practice-flags img+img{height:22px}
+.practice-select .practice-language[data-language=yue] .practice-flags{padding:0 21px 10px 0}
+.hub-dock{position:fixed;left:env(safe-area-inset-left);top:0;bottom:0;width:var(--rail);z-index:24;background:#1b1a34;border-right:2px solid #55466b;display:grid;align-items:start;padding-top:max(76px,env(safe-area-inset-top))}
+main .hub-dock nav{display:grid;gap:14px;margin:0;padding:8px}
+.hub-dock button{display:grid;position:relative;justify-items:center;align-content:center;gap:5px;min-width:0;padding:10px 2px;line-height:1.2;color:#d2c6e2;background:transparent;border:2px solid transparent;box-shadow:none}
+.hub-dock button[aria-current]{color:#ffcf83;border-color:#876389;background:#483752;box-shadow:inset 0 -3px #ffc479}
+.hub-dock button:focus-visible,.hub-social button:focus-visible{outline:2px solid #93f5d5;outline-offset:1px}
+.hub-dock svg{width:32px;height:32px}
+.hub-dock button i{position:absolute;top:6px;left:calc(50% + 11px);background:#ff7371;width:10px;height:10px;box-shadow:0 0 0 2px #1b192f}
+.hub-dock .hub-menu{display:none}
+.hub-world,.hub-social,.hub-profile{min-width:0}
+.hub-members .member{gap:7px;overflow-wrap:anywhere}
+.hub-members .member small{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0}
+.hub-members .member b{max-width:65%}
+.hub-members .member .practice-language{font-size:14px}
+.hub-members .member details{margin-left:auto}
+.hub-members .member details[open]{width:100%}
+.hub-security,.hub-members,.hub-social,.hub-card{overflow-wrap:anywhere}
+main[data-hub] .hub-profile{max-width:1030px;margin:24px auto;align-items:start;gap:16px}
+.hub-profile>.panel{margin:0;min-width:0}
+.hub-profile .hub-card h2{margin:0;font-size:24px;color:var(--gold)}
+.hub-card .row>div{min-width:0;flex:1}
+.hub-profile .hub-card{background:linear-gradient(115deg,#433453,#292543)}
+.hub-profile .hub-study h3,.hub-profile .hub-security h3{color:#a5f3da}
+.hub-profile .personal{grid-template-columns:repeat(auto-fit,minmax(min(225px,100%),1fr));align-items:start}
+.hub-profile .personal>p,.hub-profile .personal>.practice-tip,.hub-profile .personal>div{grid-column:1/-1}
+.hub-profile .personal input{min-width:0}
+@media(min-width:940px){
+ .hub-profile:not(:has(.atelier)){grid-template-columns:minmax(265px,34%) minmax(0,1fr);grid-template-rows:auto 1fr}
+ .hub-profile:not(:has(.atelier)) .hub-study{grid-column:2;grid-row:1/3}
+}
+.hub-folders,.hub-threads,.hub-thread-title{display:flex;align-items:center;gap:6px}
+.hub-folders{margin-bottom:14px}
+.hub-folders button{flex:1;min-width:0;padding:8px 3px;overflow-wrap:anywhere}
+.hub-social button[aria-pressed=true]{background:#25464f;border-color:#7ed3b9;color:#bcffe7}
+.hub-threads{flex-direction:column;align-items:stretch}
+.hub-threads button{display:flex;text-align:left;gap:10px;align-items:center;justify-content:space-between;padding:13px}
+.hub-threads button span{display:grid;min-width:0;gap:6px}
+.hub-threads small{color:#dacde6;font-size:14px}
+.hub-threads strong{color:#231e39;background:#ffba84;padding:2px 8px}
+.hub-thread-title{display:none}
+main[data-hub=social]{max-width:1024px}
+main[data-hub=social] .hub-world>:not(.layout),main[data-hub=social] .hub-world>.layout>:not(#messages),
+main[data-hub=social] #messages>:not(.hub-members,.chat),main[data-hub=social][data-folder=talk] #messages .hub-members,
+main[data-hub=social]:not([data-folder=talk]) #messages .chat,
+main[data-hub=social] .chat .to-case{display:none}
+main[data-hub=social] .hub-world>.layout{display:block}
+main[data-hub=social] .hub-members,main[data-hub=social]:not([data-folder=talk]) .hub-social{max-width:720px;margin-inline:auto}
+main[data-hub=social] #messages .chat{gap:10px}
+main[data-hub=social] .chat .log{height:clamp(130px,32dvh,440px)}
+main[data-hub=social] .chat .voice-status{margin-top:8px}
+@media(min-width:761px){
+ main[data-hub=social][data-folder=talk]:not([data-phase=lobby]){display:grid;grid-template-columns:minmax(240px,32%) minmax(0,1fr);column-gap:16px;align-items:start}
+ main[data-hub=social] header{grid-column:1/-1}
+ main[data-hub=social] .hub-social{position:sticky;top:14px}
+ main[data-hub=social]:not([data-folder=talk]) .hub-social{position:static}
+}
+@media(max-width:920px){
+ main[data-hub]{--rail:76px;width:calc(100% - var(--rail) - 20px)}
+ main .hub-dock nav{padding:4px}
+ main[data-hub] .profile-access strong{font-size:24px}
+ main[data-hub] header .hub-room{font-size:14px}
+}
+@media(max-width:760px){
+ main[data-hub]{--rail:0px;--dock:calc(66px + env(safe-area-inset-bottom));width:94%;margin:auto}
+ html:has(main[data-hub]){scroll-padding-bottom:calc(74px + env(safe-area-inset-bottom))}
+ .hub-dock{inset:auto 0 0;width:auto;height:var(--dock);border:0;border-top:2px solid #766084;align-items:stretch;padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+ main[data-hub] .hub-dock nav{grid-template-columns:repeat(3,1fr);padding:0;gap:0;margin:0}
+ .hub-dock button{min-height:60px;gap:3px;padding:4px 0}
+ .hub-dock svg{width:24px;height:24px}
+ main[data-hub] .profile-access{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 6px;padding-block:6px}
+ main[data-hub] .profile-access .grow{display:none}
+ main[data-hub] header .hub-room{grid-column:1;grid-row:2}
+ main[data-hub] .menu-locale{grid-column:2;grid-row:1;justify-self:end}
+ main[data-hub] header .practice-language{grid-column:2;grid-row:2;justify-self:end}
+ main[data-hub] header .online,main[data-hub] header .offline,main[data-hub] header .connecting{grid-column:1;grid-row:1;justify-self:end;font-size:12px}
+ main[data-hub] .profile-access strong{font-size:19px;gap:4px}
+ main[data-hub] .profile-access strong svg{display:none}
+ main[data-hub=social][data-folder=talk][data-reading=false] .hub-world,
+ main[data-hub=social][data-folder=talk][data-reading=true] :is(.hub-folders,.hub-threads){display:none}
+ main[data-hub=social][data-folder=talk][data-reading=true] .hub-thread-title{display:flex;gap:12px;min-height:44px;margin-bottom:8px}
+ main[data-hub] .hub-profile{margin-top:12px}
+ main[data-hub] :is(input,textarea,select){scroll-margin-bottom:calc(var(--dock) + 12px)}
+}
+@media(max-width:440px){
+ main[data-hub] .profile-access strong{font-size:17px;grid-row:1;grid-column:1}
+ main[data-hub] .profile-access :is(.online,.offline,.connecting){font-size:10px}
+ main[data-hub] .menu-locale{font-size:12px}
+}
+/* The scene supplies its own menu only while the handheld map is wide. */
+html[data-h1-adventure=landscape] main[data-hub=game]{--dock:0px;--rail:0px;width:94%;left:0}
+html[data-h1-adventure=landscape] main[data-hub=game] .hub-dock{display:none}
+html[data-h1-adventure=landscape]{scroll-padding-bottom:0}
+main[data-hub=social] #messages .hub-members{width:100%}
+.hub-study .personal details.more-tags{grid-column:1/-1;border-top:1px solid var(--line)}
+.hub-study .more-tags summary{width:100%;padding-inline:0}
+.hub-study .more-tags .tools{margin-block:6px 12px}
+main[data-hub] .hub-profile .personal>p{font-size:14px}
+@media(max-width:760px){
+ main[data-hub] .profile-access{grid-template-columns:minmax(0,1fr) auto}
+ main[data-hub] .profile-access .grow{display:none}
+ main[data-hub] .profile-access strong{grid-column:1;grid-row:1}
+ main[data-hub] .menu-locale select{padding-inline:4px}
+}

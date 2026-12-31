@@ -17,7 +17,7 @@ export const story = [
       puzzle(t('找到行李标签号。','Find the luggage tag number.'),
         t('箱底有半个月亮，尖角朝上。','A crescent points up on the suitcase.'),
         t('月牙朝上是 37，朝下是 73。','Upward crescent: 37. Downward crescent: 73.'),'37'),
-      puzzle(t('按顺序联动两个开关。','Link the switches in order.'),
+      puzzle(t('按亮灯顺序输入两个开关的编号。','Enter the two switch numbers in the order they light up.','跟著燈嘅先後次序輸入兩個掣嘅號碼。'),
         t('先羽毛，后铃铛。','Feather first, then bell.'),
         t('铃铛标着 6，羽毛标着 1。','Bell is marked 6 and feather 1.'),'16'),
       puzzle(t('候车厅行李箱的四位锁需要实际发车时间。','Enter the actual departure time on the four-digit suitcase lock in the waiting hall.'),
@@ -41,7 +41,7 @@ export const story = [
     ]
   },
   {
-    title:t('迟到十年的信','A Letter Ten Years Late'),
+    title:t('未寄达的信','An Undelivered Letter','未送到嘅信'),
     gift:t('铜邮戳','Brass postmark'),
     puzzles:[
       puzzle(t('输入信件寄出年份。','Enter the year the letter was sent.'),
@@ -62,7 +62,7 @@ export const story = [
       puzzle(t('找出满足约定的车次。','Find the train that meets the promise.'),
         t('能停靠花园的是 56 次和 65 次，猫必须同行。','Trains 56 and 65 stop at the garden. The cat must come too.'),
         t('允许带猫的是 56 次和 58 次。','Trains 56 and 58 allow cats.'),'56'),
-      puzzle(t('商量后选一个双方都能到的时段。','Agree on a time both can make.'),
+      puzzle(t('约好见面时间，输入两位钟点。','Agree on a meeting time. Enter the hour as two digits.','約好見面時間，輸入兩位鐘數。'),
         t('我只能在 16 点或 18 点到。','I can only make 16:00 or 18:00.'),
         t('我能在 17 点或 18 点到。','I can make 17:00 or 18:00.'),'18'),
       puzzle(t('汇合，找出能同时满足两份心愿的路线。','Regroup and choose the route that fulfils both wishes.'),

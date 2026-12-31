@@ -12,6 +12,7 @@
     "typecheck": "tsc --noEmit",
     "build": "npm run typecheck && vite build",
     "test": "node --test \"{tests,server,ai,content,shared}/**/*.{test.ts,qa.mjs,test.mjs}\" tests/network.mjs tests/v2.mjs tests/social.mjs",
+    "test:worker": "node tests/worker-local.mjs",
     "test:ui": "node --test tests/ui.mjs",
     "verify": "npm run build && npm test && npm run test:ui"
   },

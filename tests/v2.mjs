@@ -1,13 +1,16 @@
 ﻿import test from 'node:test'
+import {story} from '../content/story.ts'
 import assert from 'node:assert/strict'
-import {local,peer,team} from './local.mjs'
+import {local,peer,team,readyTeam,inspectStation} from './local.mjs'
 import {setTimeout as delay} from 'node:timers/promises'
 const pair=[['CN','en'],['GB','zh']]
 const wait=(all,fn)=>Promise.all(all.map(p=>p.until(fn)))
 async function start(all,mode){
+  await readyTeam(all)
   all[0].send('start',{mode})
   await wait(all,s=>s.phase==='station')
   assert.equal(all[0].s.mode,mode)
+  await inspectStation(all)
   all[0].send('split')
   await wait(all,s=>s.phase==='split')
 }
@@ -38,6 +41,7 @@ test('dynamic private scenes stable on restart',async t=>{
   const ctx=await local(t)
   const all=await team(ctx,pair)
   await start(all,'dynamic')
+  for(const p of all)await p.inspect(p.s.room)
   await ctx.restart()
   for(const [i,p] of all.entries()){
     const q=await peer(ctx,i,p.token)
@@ -50,22 +54,25 @@ test('dynamic private scenes stable on restart',async t=>{
 test('story 12 puzzles over WS, activation, restart, ending and review',async t=>{
   const ctx=await local(t)
   let all=await team(ctx,pair)
-  const codes='37 16 2205 42 43 13 2016 08 94 56 18 12'.split(' ')
+  const codes=story.flatMap(ch=>ch.puzzles.map(p=>p.code))
   for(const [step,answer] of codes.entries()){
     if(step%3===0) await start(all,'story')
     for(const p of all){
       assert.equal(p.s.story.step,step)
-      for(const {id} of p.s.scene.items) p.send('inspect',{id})
+      for(const {id} of p.s.scene.items)await p.inspect(id)
+    }
+    for(const p of all){
       await p.until(s=>s.inspected.length===s.scene.items.length)
-      const button=p.s.story.buttons.indexOf(p.s.scene.items.find(x=>x.id==='switch').text)
+      const source=all.find(q=>q.s.me===p.s.story.from).s
+      const button=p.s.story.buttons.findIndex(x=>x[0]===source.scene.items.find(x=>x.id==='switch').text[0])
       assert.ok(button>=0)
       if(step===0&&p===all[0]){
         p.send('hint',{level:2})
         await p.until(()=>p.log.some(x=>x.type==='hint'))
       }
-      p.send('activate',{step,button})
-      await p.until(s=>s.story.activated)
+      p.send('activate',{step,button,stamp:source.story.ribbon.outgoing,batch:source.story.ribbon.batch})
     }
+    await wait(all,s=>s.story.activated&&s.voteRound)
     if(step===1){
       await ctx.restart()
       all=await Promise.all(all.map((p,i)=>peer(ctx,i,p.token)))
@@ -73,7 +80,7 @@ test('story 12 puzzles over WS, activation, restart, ending and review',async t=
     }
     for(const p of all) p.send('reunite')
     await wait(all,s=>s.phase==='reunion')
-    all[0].send('answer',{answer,...step===11?{ending:'garden'}:{}})
+    for(const p of all)p.send('answer',{answer,...step===11?{ending:'garden'}:{}})
     if(step%3===2){
       await wait(all,s=>s.phase==='solved')
       assert.ok(all[0].s.review)
@@ -92,16 +99,17 @@ test('two online members cannot overwrite a three-player story',async t=>{
   const [a,b,c]=all
   const code=a.s.code
   await start(all,'story')
-  a.send('inspect',{id:'note'})
+  await a.inspect('note')
   await a.until(s=>s.inspected.includes('note'))
   c.send('switchHome',{code:null})
   await c.phase('lobby')
   await start([a,b],'story')
   assert.equal(a.s.inspected.length,0)
-  b.send('inspect',{id:'note'})
+  await b.inspect('note')
   await b.until(s=>s.inspected.includes('note'))
   c.send('switchHome',{code})
   await c.phase('split')
+  await readyTeam(all)
   a.send('start',{mode:'story'})
   await a.until(s=>s.inspected.includes('note'),'original team resume')
   assert.equal(a.s.story.step,0)

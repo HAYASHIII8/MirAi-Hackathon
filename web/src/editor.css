@@ -1,0 +1,31 @@
+.personal,.atelier,.studio{display:grid;gap:12px;min-width:0;overflow-wrap:anywhere}
+.practice-tip{flex:1;min-width:0;overflow-wrap:anywhere}
+.practice-tip summary{min-height:44px;padding-block:10px}
+.personal label,.studio label{display:grid;gap:5px;min-width:0}
+.personal input,.personal select,.studio select,.setup select{width:100%;min-width:0}
+:is(.atelier,.personal) .tools,.atelier .mirror{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+:is(.atelier,.personal) .tools button,.mirror button,.personal summary,.studio summary{min-height:44px;min-width:44px;padding:8px;cursor:pointer}
+:is(.atelier,.personal) .tools button[aria-pressed=true]{outline:2px solid #ffcf62;outline-offset:-3px}
+.atelier .tools i{display:block;width:23px;height:23px;border:2px solid #241e38}
+.mirror{justify-content:space-evenly;background:#253452;border:3px solid #15172d;padding:6px 0}
+.mirror .person{width:calc(16 * var(--mirror-cell,5px));height:auto}.mirror .cat{width:calc(13 * var(--mirror-cell,5px));height:auto;align-self:end}
+.atelier .parts{max-height:38dvh;overflow:auto;overscroll-behavior:contain;padding:4px}
+.atelier .parts>div{margin-bottom:12px}
+.studio{max-width:600px;margin:auto}
+.studio button{white-space:normal}
+.profile-access{position:sticky;top:0;z-index:12;background:#1b192f}
+.profile-toggle{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:42vw}
+.studio,.atelier,#coach,.studio button,.studio input,.studio select,.studio summary{scroll-margin-top:132px}
+@media(max-height:500px){.profile-access{position:static}}
+.studio .row .person{width:calc(16 * var(--logo-cell,3px))}.studio .row .cat{width:calc(13 * var(--logo-cell,3px))}
+@media(max-width:380px){.mirror .person{width:calc(16 * var(--compact-cell,4px))}.mirror .cat{width:calc(13 * var(--compact-cell,4px))}:is(.atelier,.personal) .tools,.atelier .mirror{gap:3px}}
+select.interface{width:auto;max-width:108px}
+@media(max-width:480px){
+ .profile-access{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;padding-block:4px}
+ .profile-access .grow{display:none}
+ .profile-access .menu-locale{display:flex;align-items:center;gap:4px;font-size:13px}
+ .profile-access strong{font-size:21px}
+ .profile-access .profile-toggle{max-width:100%;justify-self:end}
+ .profile-access .interface{padding-inline:5px}
+ .profile-access small{font-size:12px}
+}

@@ -1,4 +1,5 @@
-﻿import {buildServer} from '../server/index.ts'
+import {walkTo,motionClock} from './walk.ts'
+import {buildServer} from '../server/index.ts'
 import {mkdtempSync,mkdirSync,rmSync} from 'node:fs'
 import {once} from 'node:events'
 import {resolve} from 'node:path'
@@ -15,7 +16,7 @@ export async function local(t){
     await new Promise(r=>app.server.close(r))
   }
   async function start(){
-    app=buildServer(dir)
+    app=buildServer(dir,undefined,motionClock())
     app.server.listen(0,'127.0.0.1')
     await once(app.server,'listening')
     return 'http://127.0.0.1:'+app.server.address().port
@@ -30,7 +31,15 @@ export async function peer(ctx,i,token,country='CN',target='en'){
   socket.on('message',raw=>log.push(JSON.parse(raw.toString())))
   await once(socket,'open')
   const p={socket,log,get s(){return log.findLast(x=>x.state)?.state},
-    send(type,data={}){socket.send(JSON.stringify({type,...data}))},
+    async inspect(id){
+      await walkTo(p.s,id,p.send)
+      p.send('inspect',{id,walk:p.s.walk})
+      await p.until(s=>s.inspected.includes(id))
+    },
+    send(type,data={}){socket.send(JSON.stringify({type,
+      revision:['reunite','answer','activate'].includes(type)?p.s?.party?.revision:undefined,
+      answerRound:type==='answer'?p.s?.answerRound:undefined,
+      voteRound:type==='reunite'?p.s?.voteRound:undefined,...data}))},
     async until(fn,label='update'){
       for(let j=0;j<300;j++){
         if(fn(p.s,log)) return p.s
@@ -60,4 +69,13 @@ export async function team(ctx,profiles,match=false){
   }
   await Promise.all(all.map(p=>p.until(s=>s.phase==='home'&&s.players.length===all.length,'team')))
   return all
+}
+
+export async function readyTeam(crew){
+ for(const p of crew)p.send('ready',{ready:true})
+ await Promise.all(crew.map(p=>p.until(s=>crew.every(q=>s.prepared.includes(q.s.me)))))
+}
+export async function inspectStation(crew){
+ await Promise.all(crew.map(p=>p.inspect('sign')))
+ await Promise.all(crew.map(p=>p.until(s=>s.discovered===crew.length)))
 }

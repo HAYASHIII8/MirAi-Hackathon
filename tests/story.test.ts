@@ -1,10 +1,12 @@
-﻿import test from 'node:test'
+import {story as chaptersOfStory} from '../content/story.ts'
+import test from 'node:test'
 import assert from 'node:assert/strict'
 import {openStory} from '../content/campaign.ts'
 const team=[{id:'a',country:'CN',target:'en' as const},{id:'b',country:'GB',target:'zh' as const}]
 for(const ending of ['garden','station'] as const) test('story persistence and interlock '+ending,()=>{
   let g=openStory('ab',team)
-  const codes='37 16 2205 42 43 13 2016 08 94 56 18 12'.split(' ')
+  const codes=chaptersOfStory.flatMap(c=>c.puzzles.map(p=>p.code))
+  assert.equal(codes.length,12)
   for(const [i,answer] of codes.entries()){
     assert.throws(()=>openStory('cd',team,g.save()))
     assert.throws(()=>openStory('ab',[...team].reverse(),g.save()))

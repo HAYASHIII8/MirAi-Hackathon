@@ -1,0 +1,82 @@
+/* Normal flow except for the existing landscape objective slot. Keep clear of inputs and post controls. */
+.mg-bar {
+ --mg-sea:#90f5d6; --mg-sun:#ffda92;
+ color:#fff4de; border:1px solid #615377; border-inline-start:4px solid var(--mg-sea);
+ background:#222039; padding:10px 12px; border-radius:6px; box-shadow:0 3px #151326;
+ font-size:15px;line-height:1.42;min-width:0; max-width:100%; overflow-wrap:anywhere;
+}
+#map>.mg-bar {margin:0 0 12px}
+dialog.tidal .mg-bar strong{color:#fff6da;font-size:14px;font-weight:normal}
+dialog.tidal .mg-bar p{color:#fff6da}
+dialog.tidal .mg-bar button[aria-expanded=true]{color:#192338}
+dialog.tidal .mg-bar .mg-skip{color:var(--mg-sea)}
+dialog.tidal .mg-bar{margin:5px 0}
+dialog.tidal:has(.tidal-grid) .mg-bar{padding:2px 4px;margin:0;line-height:1.2}
+dialog.tidal:has(.tidal-grid) .mg-body{flex-wrap:nowrap;gap:4px}
+dialog.tidal:has(.tidal-grid) .mg-title{display:none}
+dialog.tidal:has(.tidal-grid) .mg-tools{flex:none}
+dialog.tidal:has(.tidal-grid) .mg-tools button{min-height:40px;padding:4px 6px}
+dialog.tidal:has(.tidal-grid) .tidal-note{line-height:1.33;padding:6px;margin-block:5px}
+.mg-body,.mg-tools,.mg-tabs,.mg-title{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.mg-body{justify-content:space-between;gap:8px}
+.mg-info{flex:1 1 245px;min-width:0}
+.mg-title{color:var(--mg-sea);font-size:13px;letter-spacing:.04em;margin-bottom:2px}
+.mg-count{font-variant-numeric:tabular-nums;color:#fff2db;border-inline-start:1px solid #807491;padding-inline-start:8px}
+.mg-where{color:var(--mg-sun);display:inline-block;margin-inline:4px;font-weight:bold;max-width:100%}
+.mg-tools,.mg-tabs {max-width:100%;gap:6px}
+.mg-bar button{padding:6px 10px;min-height:38px;max-width:100%;line-height:1.25;border-radius:5px;border:1px solid #7e7096;box-shadow:0 2px #100f23;font-size:14px;touch-action:manipulation;white-space:normal;overflow-wrap:anywhere}
+.mg-bar button.mg-find,.mg-bar button[aria-expanded=true],.mg-bar button[aria-pressed=true]{background:#9cf2d7;color:#162e32;border-color:#caffea;font-weight:bold}
+.mg-detail{margin-top:10px;border-block-start:1px dashed #82799b;padding-top:9px;color:var(--mg-sun)}
+.mg-detail p{margin:7px 0 3px;line-height:1.5;color:#fff5d9}
+.mg-bar .mg-skip{border:none;background:none;box-shadow:none;color:var(--mg-sea);padding:3px;min-height:32px}
+.mg-bar[data-task=signed],.mg-bar[data-task=voted]{border-inline-start-style:double}
+#map .scene button.npc[data-motion=pin],#map .scene button.npc[data-motion=near],#map .scene button.marker[data-motion=near],#map .scene button.marker[data-motion=pin]{outline:3px solid #fff8dc;outline-offset:3px;box-shadow:0 0 0 7px #22182c;z-index:17}
+.mg-return{align-self:flex-start;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+#map .scene button.marker[data-motion=next]{outline:2px dashed #fff8dc;outline-offset:2px}
+.mg-tally{display:flex;flex-basis:100%;align-items:center;flex-wrap:wrap;gap:5px 12px;color:#ffda92;overflow-wrap:anywhere}
+.mg-tally b{color:#a8f2d9}
+@media(max-width:760px),(max-height:540px){
+ .mg-bar{padding:7px 8px;font-size:14px}
+ .mg-bar button{min-height:38px;padding:5px 8px}
+ .mg-body{gap:5px}
+ .mg-title{font-size:13px}
+ .mg-count{font-size:13px}
+}
+@media(max-width:360px){
+ .mg-bar button{padding-inline:6px;font-size:13px}
+ .mg-info{flex-basis:100%}
+}
+@media(max-height:540px) and (orientation:landscape){
+ .mg-title{display:inline-flex;margin-inline-end:6px}
+ .mg-info{flex-basis:215px}
+ .mg-bar{padding-block:5px}
+ #map>.mg-bar{margin-bottom:6px}
+ /* Use only the existing objective slot in the landscape HUD. Keep full stage
+    height, joystick hit boxes and the walking strip intact. Expanded help flows. */
+ #map[data-h1-view=landscape]{position:relative}
+ #map[data-h1-view=landscape]>.mg-bar[data-open=false]{
+  position:absolute;top:9px;left:calc(116px - (100vw - 100%)/2 + env(safe-area-inset-left));right:calc(208px - (100vw - 100%)/2 + env(safe-area-inset-right));z-index:2;padding:0;margin:0;border:none;
+ }
+ #map[data-h1-view=landscape]>.mg-bar[data-open=false] .mg-body{
+  flex-wrap:nowrap;
+  background:#24223e;border:1px solid #81748f;border-left:3px solid #94efce;
+  padding:2px 5px;gap:4px;border-radius:4px;line-height:1.16
+ }
+ #map[data-h1-view=landscape]:has(>.mg-bar[data-open=false]) .h1-objective{width:44px;padding:0;gap:0}
+ #map[data-h1-view=landscape]:has(>.mg-bar[data-open=false]) .h1-objective:before{content:'☷';font-size:24px}
+ #map[data-h1-view=landscape]:has(>.mg-bar[data-open=false]) .h1-objective>*{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ #map[data-h1-view=landscape]>.mg-bar[data-open=false] .mg-title{display:inline-flex;font-size:12px}
+ #map[data-h1-view=landscape]>.mg-bar[data-open=false] .mg-count{display:none}
+ #map[data-h1-view=landscape]>.mg-bar[data-open=false] .mg-where{display:inline-block;margin-left:4px}
+ #map[data-h1-view=landscape]>.mg-bar[data-open=false] .mg-tools{flex-wrap:nowrap;flex:none}
+ #map[data-h1-view=landscape]>.mg-bar[data-open=false] .mg-tools button{min-width:42px;min-height:40px;padding:3px}
+ #map[data-h1-view=landscape]>.mg-bar[data-open=false] .mg-tools button:nth-child(n+3){display:none}
+ #map[data-h1-view=landscape]>.mg-bar[data-open=false] .mg-body{min-height:48px}
+}
+@media(max-height:540px) and (orientation:landscape) and (max-width:720px){
+ #map[data-h1-view=landscape]>.mg-bar[data-open=false] .mg-body{font-size:13px}
+ #map[data-h1-view=landscape]>.mg-bar[data-open=false] .mg-tools button{font-size:0}
+ #map[data-h1-view=landscape]>.mg-bar[data-open=false] .mg-tools button:before{content:'?';font-size:18px}
+ #map[data-h1-view=landscape]>.mg-bar[data-open=false] .mg-tools .mg-find:before{content:'⌖';font-size:20px}
+ #map[data-h1-view=landscape]>.mg-bar[data-open=false] .mg-tools .mg-find[aria-pressed=true]:before{content:'×'}
+}

@@ -1,3 +1,4 @@
+import {walkTo,motionClock} from '../../tests/walk.ts'
 import { mkdtempSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { once } from 'node:events';
@@ -12,7 +13,7 @@ export async function setup(t: TestContext) {
   const host = process.env.MIRAI_TEST_HOST ?? '127.0.0.1';
   if (!localIP(host) || host.includes(':')) throw Error('Use a local IPv4 test address');
   const dir = mkdtempSync(join(import.meta.dirname,'.mirai-test-'));
-  let app = buildServer(dir);
+  let app = buildServer(dir,undefined,motionClock());
   let base = '';
   async function start() {
     app.server.listen(0,host);
@@ -33,7 +34,15 @@ export async function setup(t: TestContext) {
     const frames: ServerMessage[] = [];
     ws.on('message',data => frames.push(JSON.parse(data.toString())));
     await once(ws,'open');
-    const send = (type:string,extra:object={}) => ws.send(JSON.stringify({type,...extra}));
+    const state=()=>frames.findLast(m=>m.type==='state')?.state
+    const send = (type:string,extra:object={}) => {
+      const s=state()
+      ws.send(JSON.stringify({type,
+        revision:['reunite','answer','activate'].includes(type)?s?.party?.revision:undefined,
+        voteRound:type==='reunite'?s?.voteRound:undefined,
+        answerRound:type==='answer'?s?.answerRound:undefined,
+        ...extra}))
+    };
     async function next<T extends ServerMessage['type']>(type:T, from:number, match:(s:GameState)=>boolean=()=>true) {
       for(let i=0;i<400;i++) {
         const frame = frames.slice(from).find(f => f.type==='error'||(f.type===type && (f.type!=='state'||match(f.state))));
@@ -49,6 +58,11 @@ export async function setup(t: TestContext) {
     return {
       ws,frames,send,next,initial,id:welcome.id,token:welcome.token,
       async state(type:string,extra:object={},match?:(s:GameState)=>boolean) {
+        if(type==='inspect'){
+          await walkTo(await this.sync(),(extra as {id:string}).id,send)
+          await this.sync()
+          extra={...extra,walk:state()?.walk}
+        }
         const from = frames.length;
         send(type,extra);
         return (await next('state',from,match)).state;
@@ -59,10 +73,20 @@ export async function setup(t: TestContext) {
         return (await next('error',from)).code;
       },
       async sync() {
-        const x = Math.random()*100;
-        return this.state('move',{x,y:70},s=>s.players.some(p=>p.id===s.me && p.x===x));
+        const from=frames.length
+        send('ping')
+        await next('pong',from)
+        return state()!
       }
     };
   }
-  return {client,dir,base,async restart(){await close();app=buildServer(dir);await start();}};
+  return {client,dir,base,async restart(){await close();app=buildServer(dir,undefined,motionClock());await start();}};
+}
+
+type Client=Awaited<ReturnType<Awaited<ReturnType<typeof setup>>['client']>>
+export async function prepare(crew:Client[]){
+  for(const p of crew)await p.state('ready',{ready:true},s=>s.prepared.includes(p.id))
+}
+export async function explore(crew:Client[]){
+  for(const p of crew)await p.state('inspect',{id:'sign'},s=>s.inspected.includes('sign'))
 }

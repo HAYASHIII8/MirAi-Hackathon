@@ -1,3 +1,5 @@
+import {scheduled} from '../../tests/clock.ts'
+import {story as chaptersOfStory} from '../../content/story.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {ROOMS,LANGUAGES,FURNITURE,type Language,type Scene} from '../../shared/index.ts'
@@ -29,8 +31,8 @@ test('next round uses the last task and private hint dependence',()=>{
   }
 })
 function pure(s:string,l:Language) {
-  assert.match(s,l==='zh'?/\p{Script=Han}/u:/[a-z]/i)
-  assert.doesNotMatch(s,l==='zh'?/[a-z]/i:/\p{Script=Han}/u)
+  assert.match(s,l==='en'?/[a-z]/i:l==='ko'?/\p{Script=Hangul}/u:l==='ja'?/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u:/\p{Script=Han}/u)
+  assert.doesNotMatch(s,l==='en'?/\p{Script=Han}/u:/[a-z]/i)
 }
 function verify(scene:Scene,target:Language) {
   for(const s of [scene.task,scene.title,...scene.items.flatMap(i=>[i.label,i.text])]) pure(s,target)
@@ -55,11 +57,11 @@ test('both demo puzzles, all phases, no translation fallback',()=>{
   }
   assert.throws(()=>getScene(1,'split',null,'en'))
   assert.throws(()=>getScene(1,'station',null,'fr' as Language))
-  assert.equal(checkAnswer(2,'19:25'),true)
-  assert.equal(checkAnswer(2,'2205'),false)
-  assert.equal(checkAnswer(1,'2205'),true)
-  assert.equal(checkAnswer(1,'22:05'),true)
-  assert.equal(checkAnswer(1,'22:05.jpg'),false)
+  assert.equal(checkAnswer(2,scheduled(2,':')),true)
+  assert.equal(checkAnswer(2,scheduled(1)),false)
+  assert.equal(checkAnswer(1,scheduled(1)),true)
+  assert.equal(checkAnswer(1,scheduled(1,':')),true)
+  assert.equal(checkAnswer(1,scheduled(1,':')+'.jpg'),false)
 })
 
 test('dynamic projections, canonical validation, fresh seeds and grouping',()=>{
@@ -98,11 +100,11 @@ test('locked offline fallback and individual investigation',()=>{
   assert.notEqual(adapt(input,{interests:['maps'],lastChoice:'garden'}).seed,0)
   session.snapshot().answerMinutes=0
   for(const p of team) {
-    assert.ok(!session.submit('a','2205'))
+    assert.ok(!session.submit('a',scheduled(1)))
     assert.ok(session.inspect(p.id,session.view(p.id).items[0]!.id))
   }
-  assert.ok(session.submit('a','2205'))
-  assert.ok(!session.submit('a','2205'))
+  assert.ok(session.submit('a',scheduled(1)))
+  assert.ok(!session.submit('a',scheduled(1)))
 })
 
 test('no collection, explicit confirmation, edit, expiry, withdrawal and deletion',()=>{
@@ -133,7 +135,8 @@ test('four chapters, leading zero, every actor required, isolated resume, ending
   for(const size of [2,3,4]){
     const players=team.slice(0,size)
     let run=openStory('home',players)
-    const codes=['37','16','2205','42','43','13','2016','08','94','56','18','12']
+    const codes=chaptersOfStory.flatMap(c=>c.puzzles.map(p=>p.code))
+    assert.equal(codes.length,12)
     for(const [step,code] of codes.entries()){
       assert.equal(run.view('a').gifts.length,Math.floor(step/3))
       for(const p of players){

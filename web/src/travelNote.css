@@ -1,0 +1,33 @@
+/* A quiet marginal note, never a modal or a requirement to get home. */
+.travel-note{min-width:0;margin-block:4px 8px;max-width:100%;overflow-wrap:anywhere;line-height:1.5;color:#e0d7f1}
+.travel-note>summary{min-height:44px;cursor:pointer;display:flex;align-items:center;flex-wrap:wrap;gap:2px 12px;padding-block:4px}
+.travel-note>summary::-webkit-details-marker{display:none}
+.travel-note>summary>span:first-child{flex:1 1 16em;min-width:0}
+.travel-note>summary,.travel-inner{font-size:15px}
+.travel-note .travel-tab,.travel-note .travel-label{font-size:14px;color:#92e3d9}
+.travel-note .travel-tab{margin-inline-start:auto}
+.travel-tab::after{content:' ▾'}
+.travel-note[open] .travel-tab::after{content:' ▴'}
+.travel-note summary:focus-visible{outline:2px solid #ffe39c;outline-offset:1px}
+.travel-note .travel-inner{border-inline-start:3px solid #9ddfcc;padding:2px 12px;margin-block:0 8px}
+.travel-note .travel-quote{font-size:16px;line-height:1.6;color:#fff2cb;margin-block:3px}
+.travel-note .travel-replies{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-block:8px}
+.travel-note .travel-replies button{position:relative;min-height:44px;max-width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere;text-align:start;padding:6px 4px 6px 21px;font-size:15px;line-height:1.45}
+.travel-note .travel-replies button>span{position:absolute;inset-inline-start:4px}
+.travel-note .travel-replies button[data-result=right]{background:#194643;color:#beffe4;border-color:#79dabb}
+.travel-note .travel-replies button[data-result=retry]{background:#52383c;color:#ffe5ac;border-color:#efbe8a}
+.travel-note .travel-inner summary{display:inline-flex;align-items:center;min-height:42px;color:#aae7e1;padding-block:3px;cursor:pointer}
+.travel-note .travel-inner summary::before{content:'＋';margin-inline-end:4px}
+.travel-note .travel-inner details[open] summary::before{content:'−'}
+.travel-note .travel-result{white-space:normal}
+.travel-note .travel-result b{color:#ffda93}
+.travel-note .travel-result:empty{display:none}
+.travel-note :is([lang="ko"],[lang="ja"]){line-break:strict}
+.travel-note [lang="ko"]{word-break:keep-all}
+.travel-note .travel-inner{container-type:inline-size}
+.travel-note>summary>span:first-child,.travel-note .travel-quote,.travel-note .travel-result,.travel-note .travel-replies button{text-wrap:balance}
+.travel-note>summary>span:first-child{color:#e8ddf6}
+.travel-note summary{line-height:1.5;min-width:0}
+.travel-note .travel-inner summary:focus-visible,.travel-note button:focus-visible{outline:2px solid #ffe39c;outline-offset:1px}
+@container(max-width:300px){.travel-note .travel-replies{grid-template-columns:1fr}}
+@media(max-width:540px){.travel-note>summary>span:first-child{flex-basis:100%}.travel-note .travel-tab{margin-inline-start:0}}

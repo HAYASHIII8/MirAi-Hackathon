@@ -1,0 +1,92 @@
+/* Two independent reading surfaces, only while the map and sidebar are columns. */
+@media (min-width:761px) and (min-height:541px){
+ main[data-hub=game]:not([data-phase=lobby]) #messages{
+  position:sticky;align-self:start;top:calc(6px + env(safe-area-inset-top));
+  max-height:calc(100dvh - 12px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  min-width:0;overflow:auto;padding:3px 5px 5px 3px;margin:-3px -5px 0 -3px;
+  scrollbar-width:thin;scrollbar-color:#997d9e #201c35;scroll-padding-block:6px;
+ }
+ main[data-hub=game] #messages>.panel{flex:none;min-width:0}
+ main[data-hub=game] #messages .chat .log{height:clamp(150px,25dvh,284px)}
+}
+main[data-hub] #messages .chat{
+ gap:8px;padding:14px;min-width:0;border-top-color:#598d89;
+}
+#messages .chat [data-testid=roster]{color:#a6ebd8;line-height:1.5}
+#messages .chat .log{
+ background:#1c1930;border:2px solid #17142b;box-shadow:inset 0 2px #0f1022,0 1px #564969;
+ padding:8px 10px;scrollbar-color:#8d7094 #1d1b31;overflow-wrap:anywhere;
+}
+#messages .chat .log>div+div{margin-top:9px}
+#messages .chat .log small{margin:0 0 4px;line-height:1.4;color:#ffdb9b}
+#messages .chat .log .mine small{color:#99e5d4}
+#messages .chat .log .author-tag{color:#d5c6e4}
+#messages .chat .log span{background:#443656;border-inline-start:3px solid #be91b8;line-height:1.5;padding:7px 10px}
+#messages .chat .log .mine span{background:#23454e;color:#fff5de;border-inline-start:none;border-inline-end:3px solid #80d9c1}
+#messages .chat form.row{align-items:stretch;gap:6px;min-width:0}
+#messages .chat form.row>button{flex-shrink:0}
+#messages .chat form [data-testid=send]{
+ background:#ffd182;color:#422439;border-color:#1b1529;box-shadow:inset 0 3px #ffebb9,inset 0 -4px #bd6d45,0 2px #141326;
+}
+#messages .chat form [data-testid=send]:disabled{background:#52465f;color:#f1d4ba;box-shadow:none}
+#messages .chat form input{scroll-margin:0;outline-offset:-2px}
+#messages .chat .voice-status{
+ display:flex;flex-wrap:wrap;align-items:baseline;column-gap:10px;row-gap:3px;
+ padding:7px 9px;line-height:1.34;background:#211e38;border-inline-start:3px solid #80cebe;
+ margin:2px 0 0;color:#fff0d6;
+}
+#messages .chat .voice-status>small{color:#a4ead7;min-width:0}
+#messages .chat .voice-status [data-testid=listeners]{flex:1 0 100%;color:#f4e9d9}
+#messages .chat .voice-status [data-testid=levels]{color:#d4c5e3}
+#messages .chat .voice-status [role=status]{flex-basis:100%;color:#ffcc85}
+#messages .chat .voice-status+.row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#messages .chat .voice-status+.row button{height:100%;padding-inline:6px;min-height:46px}
+#messages .chat .voice-status+.row button[aria-pressed=true]{background:#28534f;color:#c5ffea;border-color:#86e5c8}
+#messages .chat .chat-privacy{margin-top:2px}
+#messages .chat .chat-privacy summary{color:#dbcae8}
+#messages .chat>select{min-width:0;width:100%}
+#messages .hub-members{gap:8px;min-width:0;padding:14px}
+#messages .hub-members>.member{
+ display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 10px;
+ align-items:center;padding-block:9px;border-top:1px solid #5b5170;
+}
+#messages .hub-members>.member>.person{grid-column:1;grid-row:1/3}
+#messages .hub-members>.member>b{grid-column:2;grid-row:1;max-width:100%;color:#fff1d6}
+#messages .hub-members>.member>small{grid-column:2;max-width:100%;gap:5px}
+#messages .hub-members>.member>details{grid-column:3;grid-row:1/3;min-width:0}
+#messages .hub-members>.member>details[open]{grid-column:1/-1;grid-row:auto}
+#messages .hub-members>.member>details>summary{padding-inline:8px;color:#a0e7d2;background:#23243b;border:2px solid #594d6d}
+#messages .hub-members>.member>details[open] button{margin:6px 4px;min-height:44px}
+.hub-social .hub-folders{align-items:stretch;gap:6px;margin-bottom:12px}
+.hub-social .hub-threads{gap:8px}
+.hub-social .hub-threads button{min-width:0;padding:12px 14px;background:#302b49;border-color:#584d71}
+.hub-social .hub-threads button[aria-pressed=true]{background:#22424d;border-color:#84d6c1;box-shadow:inset 4px 0 #84d6c1,0 3px #19142a}
+.hub-social .hub-threads button span{gap:4px;overflow-wrap:anywhere;line-height:1.5}
+.hub-social .hub-threads button b{color:#fff0d6}
+.hub-social .hub-threads button[aria-pressed=true] b{color:#adf1de}
+.hub-social .hub-threads button small{color:#d7c9e8}
+#messages .chat .dm-recipient{white-space:normal;flex-wrap:wrap}
+#messages .chat .dm-recipient bdi{overflow:visible;overflow-wrap:anywhere}
+@media(max-width:760px){
+ main[data-hub] #messages .chat,#messages .hub-members{padding:10px}
+ #messages .chat form.row>button{padding-inline:6px}
+ #messages .chat .voice-status{padding:7px 8px}
+}
+@media(max-width:380px){
+ #messages .chat .voice-status+.row{grid-template-columns:repeat(auto-fit,minmax(76px,1fr))}
+ #messages .chat form.row{gap:4px}
+ #messages .chat .log{padding-inline:7px}
+}
+main[data-hub=social][data-reading=true] .hub-social .hub-thread-title b{
+ min-width:0;white-space:normal;overflow-wrap:anywhere;overflow:visible;line-height:1.45;
+}
+@media(max-width:420px){
+ #messages .hub-members>.member>details:not([open]){grid-row:1}
+ #messages .hub-members>.member>small{grid-column:2/-1}
+ #messages .hub-members>.member:has(details[open])>b{grid-column:2/-1}
+}
+@media(min-width:761px) and (min-height:541px){
+ main[data-hub=game] #messages .chat[data-private=true] .mail-switch select{
+  min-height:72px;line-height:1.4;padding-block:7px;
+ }
+}

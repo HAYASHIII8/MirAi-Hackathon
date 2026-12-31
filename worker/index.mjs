@@ -1,5 +1,8 @@
+import { gate } from '../shared/gate.mjs'
 export { GameRoom } from './game-room.mjs'
 
+// Bound failed form submissions per isolate. No account or address is recorded.
+let failures=0, until=0
 const encoder = new TextEncoder()
 async function sessionToken(password) {
   const hash = await crypto.subtle.digest('SHA-256', encoder.encode('mirai-session-v1:' + password))
@@ -14,15 +17,16 @@ function cookieValue(request, name) {
 }
 async function isAuthed(request, env) {
   const password = env.MIRAI_ACCESS_PASSWORD
-  if (!password) return false
+  if (typeof password!=='string'||!password.trim()) return false
   const expected = await sessionToken(password)
-  return cookieValue(request, '__Host-mirai') === expected || cookieValue(request, 'mirai') === expected
+  return cookieValue(request, new URL(request.url).protocol==='https:'?'__Host-mirai':'mirai') === expected
 }
 function loginPage(failed = false) {
-  return new Response(`<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><title>MirAi · 试玩入口</title><body style="background:#11263b;color:#ffdb90;font:17px system-ui;text-align:center;padding:16vh 4vw"><small>MirAi　/　PRIVATE PLAYTEST</small><h1>夜行列车</h1><form method=post><input style="font-size:18px;padding:12px;width:200px" name=p type=password placeholder="输入试玩口令" required><button style="font-size:18px;padding:12px;background:#9aedce;border:0">进入</button></form><p>${failed ? '口令不正确，请重试' : '进入后使用六位房间码与朋友汇合'}</p>`, {
+  return new Response(gate(failed), {
     status: failed ? 401 : 200,
     headers: {
       'Content-Type': 'text/html;charset=utf-8',
+      'Referrer-Policy': 'same-origin',
       'Cache-Control': 'private,no-store',
       'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'"
     }
@@ -48,13 +52,21 @@ export default {
     }
     if (request.method === 'POST' && (/^\/(\?code=[a-z0-9]{6})?$/i.test(url.pathname + url.search))) {
       if (request.headers.get('origin') !== url.origin) return new Response('Forbidden', { status: 403 })
+      if(typeof env.MIRAI_ACCESS_PASSWORD!=='string'||!env.MIRAI_ACCESS_PASSWORD.trim())
+        return new Response('Unavailable',{status:503})
+      if(Date.now()>=until){until=Date.now()+60000;failures=0}
+      if(failures>=60)return new Response('Try later',{status:429,headers:{'Retry-After':'60'}})
+      const bytes=Number(request.headers.get('content-length'))
+      if(!Number.isInteger(bytes)||bytes<1||bytes>512)return new Response('Forbidden',{status:403})
+      failures++
       let password = ''
       try {
         const body = await request.text()
         if (body.length > 512) return new Response('Forbidden', { status: 403 })
         password = new URLSearchParams(body).get('p') || ''
       } catch { return new Response('Forbidden', { status: 403 }) }
-      if (!env.MIRAI_ACCESS_PASSWORD || password !== env.MIRAI_ACCESS_PASSWORD) return loginPage(true)
+      if (password !== env.MIRAI_ACCESS_PASSWORD) return loginPage(true)
+      failures=Math.max(0,failures-1)
       const secure = url.protocol === 'https:'
       const name = secure ? '__Host-mirai' : 'mirai'
       const token = await sessionToken(env.MIRAI_ACCESS_PASSWORD)

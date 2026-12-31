@@ -1,0 +1,30 @@
+.chat { min-width:0 }
+.author-tag {display:inline-block;direction:ltr;white-space:nowrap;font-weight:bold}
+.draft-review {margin-block:6px;padding:8px;border-inline-start:3px solid currentColor;font-size:14px;line-height:1.45;overflow-wrap:anywhere}
+.draft-review>div+div {display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.draft-review button {max-width:100%;white-space:normal;overflow-wrap:anywhere;min-height:44px}
+.chat .draft-review {color:#ffe2a4;background:#36223c}
+.tidal .draft-review {color:#6b2834;background:#ffe1b5}
+.chat fieldset {
+  min-width:0;
+  margin:0;
+  padding:12px;
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+  border:1px solid var(--line);
+  border-radius:0;
+}
+.chat fieldset legend { color:var(--gold); font-size:.9rem }
+.chat fieldset input,.chat fieldset p { width:100%; min-width:0 }
+.chat fieldset p:empty { display:none }
+.chat fieldset p { color:#9aedce; overflow-wrap:anywhere }
+.chat select,.chat button {max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.chat :is(input,button,select) {scroll-margin-block:130px 24px}
+.chat [data-testid=roster], .chat [data-testid=queued-text] { overflow-wrap:anywhere }
+.chat .log button { margin:0 6px 6px 0 }
+.chat [data-testid=voice-send] { background:#604024; color:#ffdc90 }
+
+.voice-status,.sent-notes{display:grid;gap:5px;overflow-wrap:anywhere;min-width:0}
+.voice-status [role=status]{color:var(--gold)}
+.sent-notes article{padding:8px;border:1px solid #84617b}

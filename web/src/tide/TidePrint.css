@@ -1,0 +1,40 @@
+[data-tide-print] > summary {
+  box-sizing: border-box;
+  display: block;
+  cursor: pointer;
+  min-height: 44px;
+  margin-bottom: 0;
+  padding: 8px 0 4px;
+  line-height: 1.5;
+  color: #67304b;
+}
+[data-tide-print] > summary > span {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  white-space: nowrap;
+}
+[data-tide-print] > summary:focus-visible { outline: 2px solid #963444; }
+[data-tide-print] > div { position: relative; clear: both; margin: 4px 0 6px; line-height: 0; }
+[data-tide-print] img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  max-width: none;
+  transform-origin: 0 0;
+  image-rendering: pixelated;
+  border: 0;
+  padding: 0;
+}
+/* An open print already includes ink. Preserve the original stamp on the invitation and closed album. */
+[data-tide-print][open] .tidal-mark { display: none; }
+.tidal-card:has(> [data-tide-print][open]) { animation: none; }
+@media (max-height: 600px) {
+  [data-tide-print] > div { margin: 1px 0 3px; }
+  .tidal:has([data-tide-print][open]) { padding-block: 6px; }
+  .tidal .tidal-card:has(> [data-tide-print][open]) {
+    line-height: 1.3;
+    margin-block: 4px;
+    padding-block: 3px;
+  }
+  .tidal:has([data-tide-print][open]) :is(p, small) { margin-block: 3px; }
+}

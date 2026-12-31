@@ -2,14 +2,16 @@ import {LANGUAGES as languages} from '../shared/index.ts'
 export {languages}
 export type Language = typeof languages[number]
 export type Localized = Record<Language, string>
-export const pair = (zh: string, en: string): Localized => ({zh, en})
+import {message} from './east.ts'
+import {yue} from './yue.ts'
+export const pair = (zh: string, en: string, cantonese=yue(zh)): Localized => { const [ja,ko]=message(zh); return {zh,en,yue:cantonese,ja,ko} }
 
 export const prompts = {
   depart: pair('从小屋出发', 'Leave home'),
   explore: pair('分头搜证，向伙伴描述发现。', 'Split up and describe what you find.'),
   chat: pair('可打字、发语音或开麦，局内不能传图。', 'Type, send voice notes or talk live. No images during a case.'),
   meet: pair('汇合后输入实际时间（24 小时制）', 'Regroup and enter the actual time on a 24-hour clock.'),
-  retry: pair('再核对一下原定时间和变更时长。', 'Check the schedule and the length of the change again.'),
+  retry: pair('核对原定时刻、晚了几分钟和变更后的时刻。', 'Check the scheduled time, how many minutes late it was and the revised time.'),
   collect: pair('带回小屋，放进相框', 'Take it home and frame it'),
   tutor: pair('只问我的猫', 'Ask my cat privately'),
   practice: pair('试着用自己的话复述公告。', 'Try retelling the notice in your own words.')
@@ -45,6 +47,9 @@ export const souvenirs = {
 }
 export type Souvenir = keyof typeof souvenirs
 export const furniture = {
+  chair: {name:pair('木椅','Chair','木櫈'),slots:[],permission:'home-member'},
+  shelf: {name:pair('书架','Bookshelf','書架'),slots:[],permission:'home-member'},
+  vase: {name:pair('花瓶','Vase','花樽'),slots:[],permission:'home-member'},
   table: {name:pair('茶几','Coffee table'), slots:[], permission:'home-member'},
   plant: {name:pair('盆栽','Potted plant'), slots:[], permission:'home-member'},
   lamp: {name:pair('落地灯','Floor lamp'), slots:[], permission:'home-member'},

@@ -1,0 +1,133 @@
+.tidal-icon{display:inline-block;width:calc(10 * var(--icon-cell,2px));height:calc(8 * var(--icon-cell,2px));vertical-align:middle;image-rendering:pixelated}
+.tidal-wall{position:absolute;pointer-events:none;left:calc(118 * var(--u));top:calc(45 * var(--u));width:calc(36 * var(--u));height:calc(25 * var(--u));image-rendering:pixelated}
+.tidal-entry[aria-pressed=true]{background:#ffc472;color:#35253d}
+dialog.tidal{margin:auto;box-sizing:border-box;color:#392a40;background:#fff1d3;width:min(510px,96vw);scroll-padding-block:68px 12px;max-height:96dvh;overflow:auto;overscroll-behavior:contain;padding:10px;border:3px solid #35253d;border-radius:4px;box-shadow:0 5px #35253d;line-height:1.35;font-size:15px;overflow-wrap:anywhere}
+.tidal::backdrop{background:#191729a8}
+.tidal .tidal-row{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin:0;padding:0;position:static;background:none;border:none;box-shadow:none;color:inherit}
+.tidal strong{flex:1;color:#67304b;font-size:17px}
+.tidal small,.tidal p{display:block;margin:7px 0;color:#594154}
+.tidal button,.tidal input{min-height:44px;font-size:15px;padding:5px 8px;touch-action:manipulation}
+.tidal button:not(.primary),.tidal input{color:#fff4d9}
+.tidal button:focus-visible,.tidal input:focus{outline:3px solid #a03639;outline-offset:1px}
+.tidal input{flex:1;min-width:0;width:100%;font-size:16px}
+.tidal .tidal-note,.tidal .tidal-card{margin:8px 0;background:#ffe2ab;border:2px dashed #966255;padding:8px;line-height:1.5}
+.tidal .tidal-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0 10px}
+.tidal .tidal-grid button:not(.primary){background:#baded3;color:#27213c}
+.tidal .tidal-grid button:not(.primary):hover{background:#f6cc83}
+.tidal .tidal-grid button{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:2px;padding:4px 1px;min-width:0;min-height:48px;line-height:1.15}
+.tidal .tidal-grid button:not(.primary)[aria-pressed=true],.tidal button:not(.primary)[aria-pressed=true]{color:#fff6cb;background:#365563;opacity:1}
+.tidal .tidal-feed{background:#f6d9bd;font-size:14px;overflow:auto;margin:8px 0;padding:5px;height:auto}
+.tidal .tidal-feed small{display:inline-block;margin:0;font-size:13px;font-weight:bold;color:#254e4f}
+.tidal .tidal-feed small[data-current=false]{color:#892b38;text-decoration:underline}
+.tidal .tidal-mark{float:right;width:calc(36 * var(--icon-cell,2px));height:calc(22 * var(--icon-cell,2px));margin:0 0 4px 6px;image-rendering:pixelated}
+.tidal .tidal-card{animation:tidal-stamp .28s steps(4) both}
+@keyframes tidal-stamp{from{transform:translateY(-8px)}to{transform:translateY(0)}}
+@media(max-height:540px){
+ .tidal>.tidal-row:first-child,.tidal form.tidal-row{position:sticky;z-index:1;background:#fff1d3;padding:3px 0}
+ .tidal>.tidal-row:first-child{top:-10px}
+ .tidal form.tidal-row{bottom:-10px}
+ /* On the delivery map a sticky composer can intercept a visible grid
+    cell or the submit button. Keep it in normal flow, even while typing. */
+ .tidal:has(.tidal-grid) form.tidal-row{position:static}
+}
+@media(prefers-reduced-motion:reduce){.tidal .tidal-card{animation:none}}
+
+.tidal-coach .coach-card,.tidal-coach .coach-card :is(p,small,li){color:#fff4de}
+.tidal-coach .coach-card strong {color:#a7f6de}
+.tidal-coach .coach-trigger{padding-block:3px;margin-top:4px}
+
+.tidal .tidal-leg{display:inline-block;line-height:1.25;color:#8b3439;border:2px solid #b8574d;padding:2px 5px;background:#fff1d3;white-space:nowrap;text-shadow:none}
+.tidal .tidal-leg[data-back=true]{background:#47304b;border-color:#783451;color:#fff1d3}
+.relic-book .tidal-leg[data-back=true]{border-color:#9decd1;color:#9decd1}
+.tidal .tidal-head{gap:6px}
+.tidal .tidal-head>strong{flex:1 1 90px}
+.tidal .tidal-head button{line-height:1.25}
+.tidal .tidal-head button[data-testid=post-stop]{background:transparent;color:#7e3544;border-color:#a7786a;box-shadow:none}
+.tidal .tidal-head button[data-testid=post-stop]:hover{background:#ffe0b4}
+.tidal .tidal-head button.relic-reward{flex:1 1 165px}
+.tidal .tidal-head button.relic-reward span{min-width:0}
+.tidal .tidal-card{padding:12px}
+.tidal-card>.tidal-row button{flex:1}
+.tidal .tidal-drops{display:grid;gap:4px;border-top:1px dashed #ad6e56;border-bottom:1px dashed #ad6e56;padding-block:7px}
+.tidal .tidal-turn{margin-top:7px}
+.tidal [data-tide-print]>summary{display:block}
+.tidal .tidal-grid{margin:0;grid-template-columns:repeat(3,minmax(0,1fr))}
+.tidal .tidal-grid button:not(.primary)[aria-pressed=true]{box-shadow:inset 0 0 0 2px #ffcd72,0 2px #392a40;background:#234957;border-color:#643c42}
+.tidal .tidal-grid button:disabled{opacity:1}
+dialog.tidal:has(.tidal-cross){width:min(800px,96vw);padding:13px}
+.tidal-cross{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:8px 13px;
+ grid-template-areas:'note board' 'tools board' 'messages messages' 'coach coach';margin-top:8px}
+.tidal-cross>*{min-width:0}
+dialog.tidal:has(.tidal-grid) .tidal-cross .tidal-note{grid-area:note;display:grid;gap:4px;align-content:center;margin:0}
+.tidal-note bdi,.tidal-cross .relay-box bdi{color:#762f42;font-weight:bold;min-width:0;overflow-wrap:anywhere}
+.tidal-tools{grid-area:tools}
+.tidal-cross .relay-box{margin-bottom:0}
+.tidal-cross .relay-box select{flex-basis:225px}
+.tidal-cross .relay-box label{gap:4px}
+.tidal-board{grid-area:board;display:grid;gap:9px;grid-template-rows:1fr auto;align-self:stretch}
+.tidal-board .tidal-grid{grid-auto-rows:minmax(48px,1fr)}
+.tidal-board [data-testid=post-place]{width:100%;min-height:46px;font-size:16px}
+.tidal .tidal-messages{grid-area:messages;align-self:end}
+.tidal .tidal-feed{margin:0 0 7px;min-height:106px;max-height:clamp(200px,30dvh,248px);
+ padding:6px 8px;background:#fae6c8;box-shadow:inset 0 0 0 1px #ca9b75;overflow-wrap:anywhere}
+.tidal .tidal-feed:focus-visible{outline:2px solid #782f4a}
+.tidal .tidal-line{padding:3px 7px;border-left:3px solid #337970;background:#fff3da}
+.tidal-line>div{color:#215857;font-weight:bold}
+.tidal-line[data-self=true]{border-color:#a04b45}
+.tidal-line[data-self=true]>div{color:#833340}
+.tidal-line+.tidal-line{margin-top:4px}
+.tidal-cross .tidal-coach{grid-area:coach}
+.tidal .tidal-messages form.tidal-row{flex-wrap:nowrap;position:static}
+.tidal-messages form.tidal-row button{color:#a8f8df;background:#254d57}
+.tidal .tidal-messages input{scroll-margin-block:6px}
+.tidal .tidal-messages .author-tag{white-space:nowrap}
+.tidal .tidal-coach .coach-trigger b{overflow:visible;white-space:normal;max-width:none;overflow-wrap:anywhere}
+@media(max-width:619px){
+ dialog.tidal:has(.tidal-cross){padding:9px}
+ .tidal-cross{grid-template-columns:minmax(0,1fr);grid-template-areas:'note' 'tools' 'board' 'messages' 'coach';gap:6px}
+ .tidal .tidal-cross .tidal-grid:not([lang=en]) button{flex-direction:row;gap:5px}
+ .tidal .tidal-head>strong{flex-basis:120px}
+ .tidal .tidal-board{gap:6px}
+ .tidal .tidal-head{gap:4px}
+ .tidal .tidal-head button{padding-inline:6px}
+ .tidal .tidal-cross .relay-box{margin-top:4px}
+ .tidal .tidal-feed{min-height:56px;max-height:248px}
+}
+@media(max-width:370px){
+ .tidal .tidal-cross .tidal-grid:not([lang=en]) button{flex-direction:column;gap:3px}
+}
+@media(max-height:540px) and (min-width:550px){
+ .tidal-cross{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:'note tools' 'coach tools' 'board messages'}
+ .tidal .tidal-tools{align-self:center}
+ .tidal .tidal-cross .tidal-grid[lang] button{flex-direction:column;gap:2px}
+ .tidal .tidal-cross .tidal-grid{gap:5px}
+ .tidal .tidal-board{align-self:end}
+ .tidal .tidal-feed{max-height:clamp(194px,calc(96dvh - 103px),238px)}
+ .tidal-cross .tidal-coach{align-self:start}
+ /* The private coach needs its full width for the five existing choices. */
+ .tidal-cross:has(.tidal-coach .coach-card){grid-template-areas:'note tools' 'coach coach' 'board messages'}
+ .tidal-board,.tidal-messages{scroll-margin-block:8px}
+}
+@media(max-height:540px){
+ dialog.tidal:has(.tidal-cross)>.tidal-head{top:-13px;z-index:3}
+}
+
+dialog.tidal .tidal-head button,dialog.tidal:has(.tidal-grid) .mg-tools button{min-height:44px}
+.tidal:has(.relic-book) .tidal-head button:focus-visible{outline:3px solid #ffda92}
+@media(max-width:449px){
+ .tidal .tidal-head>strong{flex:1 1 78px}
+ .tidal .tidal-head:has(.tidal-leg)>strong{flex-basis:calc(100% - 120px);min-height:36px;line-height:36px}
+ .tidal .tidal-head:has(.tidal-leg) button:first-of-type{flex:1}
+ .tidal .tidal-head button.relic-reward{flex-basis:100%}
+ .tidal .tidal-head:has(.relic-reward) button:nth-of-type(2){flex:1}
+ .tidal .tidal-head:has(.relic-reward) button:last-child{margin-left:auto}
+ .tidal .tidal-card{padding:8px}
+}
+@media(max-width:364px){
+ .tidal:has(.relic-book) .tidal-head>strong{flex-basis:100%;min-height:36px;line-height:36px}
+ .tidal:has(.relic-book) .tidal-head button:last-child{margin-left:auto}
+}
+@media(max-height:364px) and (min-width:550px){
+ dialog.tidal:has(.tidal-cross)>.tidal-head{position:static}
+ dialog.tidal:has(.tidal-cross){scroll-padding-block:8px}
+}

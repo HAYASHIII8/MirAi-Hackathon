@@ -1,34 +1,23 @@
-﻿import {execFileSync} from 'node:child_process'
-import {readFileSync,existsSync,statSync} from 'node:fs'
+// One-shot repository check. Never starts services, agents or scheduled tasks.
+import {execFileSync} from 'node:child_process'
+import {existsSync,readFileSync} from 'node:fs'
 import {createHash} from 'node:crypto'
-const cli=process.env.ORCA_CLI_COMMAND || 'orca'
-const query=(...args)=>JSON.parse(execFileSync(cli,[...args,'--json'],{encoding:'utf8',maxBuffer:33554432,timeout:15000})).result
-const root=process.cwd().replaceAll('\\','/')
-const workspace=query('worktree','ps').worktrees.find(w=>w.path.replaceAll('\\','/')===root)
-if(!workspace) throw Error('workspace missing')
-const agents=query('agent','list').agents.filter(a=>a.worktreeId.endsWith('::'+root))
-const read=f=>readFileSync(f,'utf8')
-const hand='local-nexus/GAME-HANDOFF-v06.md'
-const sha=createHash('sha256').update(readFileSync(hand)).digest('hex').toUpperCase()
-const lock=read('docs/WRITER_LOCK.md')
-const bad=[]
-for(const name of ['WRITER_LOCK','STATUS','CHECKPOINTS','FALLBACK_PROTOCOL']){
-  const s=read('docs/'+name+'.md')
-  if(!s.includes(hand)||!s.includes('CHECKPOINTS.md')||!s.includes('只读')) bad.push(name)
+import assert from 'node:assert/strict'
+const git=(...args)=>execFileSync('git',args,{encoding:'utf8',env:{...process.env,GIT_OPTIONAL_LOCKS:'0'}})
+const files=git('ls-files','--cached','--others','--exclude-standard','-z').split('\0').filter(Boolean)
+const banned=/(^|\/)(node_modules|\.mirai|save|saves|test-results|local-nexus|\.wrangler|proof-[^/]+|[^/]*evidence|dist|reports|screenshots|recordings|access(?:\.txt)?|\.env[^/]*|\.dev\.vars[^/]*|secret[s]?\.json|credentials\.json|checkpoint\.json|MOTION\.html|MOVEMENT\.md)(\/|$)|\.(sqlite[^/]*|db|zip|har|key|pfx|pem|log|mp4|webm|wav|pcm)$/i
+assert.deepEqual(files.filter(f=>banned.test(f)),[])
+const probes=['access','server/access','save/ports.json','proof-run/result.png','evidence/summary.txt','server/.mirai/history.sqlite','.dev.vars','.env.local','test-results/capture.png']
+assert.deepEqual(git('check-ignore','--no-index','--',...probes).trim().split(/\r?\n/),probes)
+for(const p of ['worker/index.mjs','worker/game-room.mjs','worker/cloud-checkpoint.mjs','cloudflare/pages/_worker.js','shared/gate.mjs','shared/path.ts','web/public/pcm.js','web/src/fonts/LICENSE','web/src/tide/README.md','web/src/voiceText.ts','web/src/flags/SOURCES.md','tests/voice-contract.mjs'])assert(existsSync(p)&&files.includes(p),p)
+const config=JSON.parse(readFileSync('wrangler.jsonc','utf8'))
+assert.equal(config.main,'worker/index.mjs')
+assert.equal(config.assets.run_worker_first,true)
+assert(config.durable_objects.bindings.some(b=>b.name==='ROOM'&&b.class_name==='GameRoom'))
+assert(config.migrations.some(m=>m.new_sqlite_classes?.includes('GameRoom')))
+if(existsSync('dist/index.html')){
+ const hash=f=>createHash('sha256').update(readFileSync(f)).digest('hex')
+ assert.equal(hash('dist/fusion-pixel-license.txt'),hash('web/src/fonts/LICENSE'))
+ assert.equal(hash('dist/pcm.js'),hash('web/public/pcm.js'))
 }
-for(const role of ['Lead','Net','Web','AI','QA']){
-  const path='local-nexus/ACK-'+role+'.md'
-  if(!existsSync(path)||!read(path).toUpperCase().includes(sha)) bad.push(role)
-}
-console.log(new Date().toLocaleString('zh-CN'),lock.split('\n').slice(1,3).join(' '),read('docs/CHECKPOINTS.md').split('\n')[1])
-for(const a of agents){
-  const b=workspace.agents.find(x=>x.orcaSessionId===a.orcaSessionId)
-  console.log(a.title.slice(0,22),a.orcaSessionId,a.agent,a.state,b?.state)
-  if(!b||b.state!==a.state||a.orcaSessionId.startsWith('53d61567')&&a.state==='working') bad.push(a.orcaSessionId)
-}
-const watch='local-nexus/WATCH.md'
-console.log('WATCH mtime',existsSync(watch)?statSync(watch).mtime.toLocaleString('zh-CN'):'missing')
-if(!lock.split('\n')[1].includes('ACTIVE')||!lock.includes('当前唯一写入者 = CODEX-6.3-ASTRA')) bad.push('lock')
-if(agents.filter(a=>a.agent==='codex').length!==5) bad.push('codex count')
-console.log('review',bad)
-if(bad.length) process.exitCode=1
+console.log('Local repository safeguards passed')

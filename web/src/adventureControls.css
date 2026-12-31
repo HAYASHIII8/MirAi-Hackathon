@@ -1,0 +1,64 @@
+/* Adventure only. Keep the journal, chat and coach in normal document flow. */
+.h1-field{display:contents}
+#map[data-h1-view] .h1-field{display:block;position:relative;isolation:isolate}
+.h1-controls{--ink:#151529;--mint:#92f0d4;--gold:#ffcf78;--pad:96px}
+.h1-controls button{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:44px;min-height:44px;padding:6px 10px;background:#25223ff5;color:#fff0d6;border:2px solid var(--ink);box-shadow:inset 0 0 0 2px #675673,0 3px var(--ink);font-size:15px;line-height:1.1;touch-action:manipulation;user-select:none;-webkit-touch-callout:none}
+.h1-controls button:active,.h1-controls button[aria-expanded=true]{background:#354966;box-shadow:inset 0 0 0 2px var(--mint)}
+.h1-controls .h1-more i{width:16px;height:2px;background:var(--gold);box-shadow:0 -6px var(--gold),0 6px var(--gold)}
+.h1-controls .h1-chat i{display:block;width:18px;height:12px;background:var(--mint);position:relative}
+.h1-chat i:before{content:'';position:absolute;bottom:-3px;left:3px;background:inherit;width:4px;height:3px}
+.h1-chat i:after{content:'';position:absolute;top:5px;left:4px;background:#263754;width:2px;height:2px;box-shadow:4px 0 #263754,8px 0 #263754}
+.h1-controls .h1-chat strong{position:absolute;right:-3px;top:-6px;background:#9e3354;color:#fff9e4;border:2px solid #ffca84;padding:1px 4px}
+.h1-controls .h1-pet{color:var(--mint)}
+.h1-controls .h1-action{background:#ffcf78;box-shadow:inset 0 4px #fff0ba,inset 0 -6px #d27c49,0 4px var(--ink);color:#41233e;font-size:17px;flex-direction:column;width:94px;height:76px;gap:3px;padding:4px}
+.h1-controls .h1-action:active{background:var(--mint);box-shadow:inset 0 4px #519490,0 2px var(--ink)}
+.h1-action svg{width:32px;height:32px}
+.h1-bearing{font-size:26px;line-height:32px}
+.h1-controls button.h1-pad{width:var(--pad);height:var(--pad);padding:0;box-shadow:none;background:none;border:none;touch-action:none}
+.h1-pad svg{width:100%;height:100%}
+.h1-pad i{position:absolute;display:block;width:38%;height:38%;background:#f6cf98;box-shadow:inset 0 4px #fff6d5,inset 0 -6px #be6e52,0 0 0 3px var(--ink),0 5px var(--ink);pointer-events:none;translate:var(--dx,0) var(--dy,0)}
+.h1-pad[data-moving] i{background:#7ae8ca;box-shadow:inset 0 4px #d8fff1,inset 0 -6px #488d8d,0 0 0 3px var(--ink)}
+.h1-pad>*{pointer-events:none}
+.h1-controls .h1-objective{color:#ffda91;gap:9px;min-width:0}
+.h1-objective b{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.h1-objective span{color:var(--mint);white-space:nowrap}
+.h1-options{position:absolute;z-index:2;top:58px;left:10px;background:#1d1b35;padding:8px;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;box-shadow:0 0 0 3px #907286,0 6px #14132c}
+.h1-options div{grid-column:1/-1;display:flex;gap:5px}
+.h1-options div button{flex:1}
+#map[data-h1-view=landscape]{scroll-margin-block:0}
+#map[data-h1-view=landscape]>.row:first-child{display:none}
+#map[data-h1-view=landscape] .h1-field{
+ width:calc(100vw - env(safe-area-inset-left) - env(safe-area-inset-right));
+ height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+ left:calc((100% - 100vw + env(safe-area-inset-left) + env(safe-area-inset-right))/2);
+ background:#211e39;overflow:hidden;margin-bottom:12px;touch-action:none;
+}
+#map[data-h1-view=landscape] .aperture{height:100%;max-width:none;max-height:none;overflow:hidden}
+#map[data-h1-view=landscape] .track{overflow:hidden;box-shadow:0 0 0 3px #6f526a}
+#map[data-h1-view=landscape] .scene{touch-action:none}
+/* The short story has a second marker near the clerk's overhead label. */
+#map[data-h1-view] .scene:has([data-testid=item-note]) .npc .nameplate{top:100%;bottom:auto}
+/* Leave the marker's source anchor and its tap target in place. Hang the
+   label above the switch and put the nickname below travellers near it. */
+#map[data-h1-view] .walker[data-near-sign] .nameplate{top:100%;bottom:auto}
+#map[data-h1-view] [data-testid=item-switch]{transform:translate(-50%,-100%);margin-top:-10px}
+#map[data-h1-view] [data-testid=item-switch]:after{content:'';position:absolute;top:100%;left:0;width:100%;height:13px}
+#map[data-h1-view] [data-testid=item-switch]:before{content:'';position:absolute;top:100%;left:50%;margin-left:-2px;width:4px;height:10px;background:currentColor;box-shadow:0 2px #241936}
+[data-h1-view=landscape] .h1-controls{--pad:clamp(88px,26dvh,120px);--side:clamp(12px,3vw,36px)}
+[data-h1-view=landscape] .h1-controls>button{position:absolute}
+[data-h1-view=landscape] .h1-pad{bottom:6%;left:var(--side)}
+[data-h1-view=landscape] .h1-action{bottom:7%;right:var(--side)}
+[data-h1-view=landscape] .h1-more{top:10px;left:12px}
+[data-h1-view=landscape] .h1-objective{top:10px;left:64px;max-width:calc(100% - 268px)}
+[data-h1-view=landscape] .h1-turn{display:none}
+[data-h1-view=landscape] .h1-chat{top:10px;right:12px}
+[data-h1-view=landscape] .h1-pet{top:10px;right:103px}
+[data-h1-view=landscape] .h1-options{top:64px;left:14px}
+[data-h1-view=portrait] .h1-controls{display:grid;grid-template-columns:auto 1fr auto;align-items:center;justify-items:center;gap:6px;margin:10px 0 14px;--pad:80px;position:relative}
+[data-h1-view=portrait] .h1-objective{display:none}
+[data-h1-view=portrait] .h1-more{grid-row:1;grid-column:1}
+[data-h1-view=portrait] .h1-turn{grid-column:2/4;font-size:14px;color:#ffde9a}
+[data-h1-view=portrait] .h1-pad{grid-row:2/4;grid-column:1}
+[data-h1-view=portrait] .h1-action{grid-row:2/4;grid-column:3;width:84px}
+[data-h1-view=portrait] .h1-chat,[data-h1-view=portrait] .h1-pet{grid-column:2;font-size:14px;padding-inline:5px}
+[data-h1-view=portrait] .h1-options{top:50px}

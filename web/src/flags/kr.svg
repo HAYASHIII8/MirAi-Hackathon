@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 240" width="900" height="600">
+  <title>대한민국</title>
+  <rect width="360" height="240" fill="#fff"/>
+  <g transform="translate(180 120)">
+    <g transform="rotate(33.690067526)">
+      <path fill="#0047a0" d="M-60 0a60 60 0 1 1 120 0a60 60 0 1 1-120 0"/>
+      <path fill="#cd2e3a" d="M-60 0A60 60 0 0 1 60 0H-60Z"/>
+      <circle cx="-30" r="30" fill="#cd2e3a"/>
+      <circle cx="30" r="30" fill="#0047a0"/>
+      <path stroke="#000" stroke-width="10" d="M-125-30v60M-110-30v60M-95-30v60
+        M95-30v27.5m0 5V30M110-30v27.5m0 5V30M125-30v27.5m0 5V30"/>
+    </g>
+    <g transform="rotate(-33.690067526)" stroke="#000" stroke-width="10">
+      <path d="M-125-30v60M-110-30v27.5m0 5V30M-95-30v60"/>
+      <path d="M95-30v27.5m0 5V30M110-30v60M125-30v27.5m0 5V30"/>
+    </g>
+  </g>
+</svg>

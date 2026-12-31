@@ -1,0 +1,7 @@
+# Keep web assets reproducible across Windows and Unix checkouts.
+web/** text=auto eol=lf
+web/**/*.png binary
+web/**/*.woff2 binary
+web/index.html text eol=crlf
+web/public/pcm.js text eol=crlf
+web/src/fonts/LICENSE text eol=crlf

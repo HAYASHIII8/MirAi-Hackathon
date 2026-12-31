@@ -1,10 +1,11 @@
 import { blocked } from './social.ts';
 import { randomInt } from 'node:crypto';
-import { ROOMS, type Mode, type Phase, type Placement, type Position, type Profile, type RoomId } from '../shared/index.ts';
+import { ROOMS, type Mode, type Phase, type Placement, type Position, type Profile, type RosterChange, type RoomId } from '../shared/index.ts';
 import type { Checkpoint as Story } from '../content/campaign.ts';
 import type { GeneratedCase } from '../content/dynamic.ts';
 
 export interface Member extends Position {
+  caseEpoch?:string
   preferences?: import('../shared/index.ts').Preferences;
   friends?: string[];
   requests?: string[];
@@ -18,17 +19,40 @@ export interface Member extends Position {
 }
 
 export interface Home {
+  caseLog?:import('./caseLog.ts').CaseLog
+  departure?:{mode:Mode;id:string}
+  gallery?:import('../shared/gallery.ts').Gallery;
+  letter?:import('./post.ts').Letter;
+  stamps?:import('./post.ts').Stamp[];
   code: string;
   members: string[];
+  standby?: string[];
   prepared: string[];
   gifts: string[];
   memories?: Record<string,{at:number; team:{id:string;name:string}[]; ending?:'garden'|'station'}>;
   placements: Placement[];
+  layoutVersion?:number;
+  undo?:Record<string,{before?:Placement;after:Placement}>;
   runs: Record<string,Run>;
   current: Record<string,string>;
 }
 
 export interface Run {
+  practice?:true
+  visit?:string
+  readyOnly?:true;
+  clueEdition?:2;
+  returning?:string[];
+  revision?:number;
+  change?:RosterChange;
+  relay?:import('./relay.ts').Relay;
+  signals?:number[];
+  picks?:Record<string,number>;
+  failed?:boolean;
+  seals?:Record<string,{ok:boolean;ending?:string}>;
+  correction?:number;
+  allocation?:number;
+  slips?:Record<string,import('./timetable.ts').Slip>;
   team: string[];
   mode: Mode;
   chapter: number;
@@ -41,6 +65,7 @@ export interface Run {
   hints: Record<string,number>;
   hintSteps?: Record<string,number>;
   review: Record<string,string>;
+  reviewLang?: Record<string,Profile['target']>;
 }
 
 export function partition(team: Member[]) {

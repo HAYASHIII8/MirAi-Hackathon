@@ -4,7 +4,7 @@ import { once } from 'node:events';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import WebSocket from 'ws';
-import { setup } from './client.ts';
+import { setup, prepare, explore } from './client.ts';
 import { parse } from '../protocol.ts';
 import { localIP,localOrigin } from '../guard.ts';
 
@@ -13,14 +13,31 @@ test('PCM16 voice and live mic cross rooms only, reject file/image/RTC and allow
   const a=await client('A'),b=await client('B'),outsider=await client('C');
   const {code}=await a.state('create',{},s=>!!s.code);
   await b.state('join',{code});
+  await prepare([a,b]);
   await b.state('start',{},s=>s.phase==='station');
+  await explore([a,b]);
   await a.state('split',{},s=>s.phase==='split');
-  for (const [type,n] of [['voice',320000],['mic',8000]] as const) {
-    const audio=Buffer.alloc(n,42).toString('base64');
-    const before=b.frames.length;
-    a.send(type,{audio});
-    assert.deepEqual(await b.next(type,before),{type,audio,from:a.id});
-    assert.equal(await a.error(type,{audio:Buffer.alloc(n+2).toString('base64')}),'INVALID_AUDIO');
+  const state=await a.sync()
+  const sample=Buffer.alloc(320,42).toString('base64')
+  assert.equal(await a.error('mic',{audio:sample}),'MIC_CLOSED')
+  await b.state('listen',{scope:(await b.sync()).hearing!.scope,on:true})
+  const mark=a.frames.length
+  a.send('openMic',{scope:(await a.sync()).hearing!.scope})
+  const {grant}=await a.next('armed',mark)
+  for(const [type,n] of [['voice',320000],['mic',8000]] as const){
+    const audio=Buffer.alloc(n,42).toString('base64')
+    const before=b.frames.length
+    const fields=type==='mic'?{grant}:{channel:state.channel,nonce:'sample-voice',recipients:[b.id]}
+    a.send(type,{...fields,audio})
+    if(type==='voice'){
+      const note=(await b.next('state',before,s=>!!s.messages.at(-1)?.voice)).state.messages.at(-1)!
+      assert.equal(b.frames.slice(before).some(m=>m.type==='voice'),false)
+      b.send('replay',{id:note.id})
+    }
+    const heard=await b.next(type,before)
+    assert.equal(heard.from,a.id)
+    assert.ok(heard.audio===audio)
+    assert.equal(await a.error(type,{...fields,audio:Buffer.alloc(n+2).toString('base64')}),'INVALID_AUDIO')
   }
   for (const [type,extra] of [
     ['chat',{text:'ok',file:'abc'}],['chat',{text:'data:image/png;base64,iVBORw0KGgo='}],
@@ -32,8 +49,8 @@ test('PCM16 voice and live mic cross rooms only, reject file/image/RTC and allow
   const from=a.frames.length;
   a.ws.send(Buffer.from([137,80,78,71]));
   assert.equal((await a.next('error',from)).code,'BINARY_FORBIDDEN');
-  await b.state('chat',{text:'No microphone, 我打字'},s=>s.messages.length===1);
-  assert.equal((await a.sync()).messages[0].from,b.id);
+  await b.state('chat',{text:'No microphone, 我打字'},s=>s.messages.at(-1)?.from===b.id);
+  assert.equal((await a.sync()).messages.at(-1)!.from,b.id);
   assert.equal((await outsider.sync()).messages.length,0);
   for (const p of [a,outsider]) assert.ok(!p.frames.some(f=>f.type==='mic'||f.type==='voice'));
   assert.doesNotMatch(JSON.stringify(b.frames),/iVBORw0|data:image/);

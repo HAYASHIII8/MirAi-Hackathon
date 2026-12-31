@@ -1,8 +1,9 @@
 import { defineConfig } from 'vite'
 import { resolve } from 'node:path'
+import { readFileSync } from 'node:fs'
 
 const backend = 'http://127.0.0.1:' + (process.env.PORT || '8787')
-const proxy = { '/ws': { target: backend, ws: true }, '/health': backend }
+const proxy = { '/ws': { target: backend, ws: true }, '/health': backend, '/local-speech': { target:backend, changeOrigin:false } }
 const headers = {
   'Referrer-Policy': 'no-referrer',
   'Permissions-Policy': 'camera=(), geolocation=(), microphone=(self)',
@@ -14,6 +15,9 @@ const common = { host: '127.0.0.1', port: Number(process.env.WEB_PORT || 5173), 
 export default defineConfig({
   plugins: [{
     name: 'mirai-public-modules',
+    generateBundle() {
+      this.emitFile({type:'asset',fileName:'fusion-pixel-license.txt',source:readFileSync(resolve('web/src/fonts/LICENSE'))})
+    },
     moduleParsed(info) {
       const id = info.id.replaceAll('\\','/')
       const base = resolve('.').replaceAll('\\','/') + '/'

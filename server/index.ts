@@ -1,3 +1,8 @@
+import { Flow } from './flow.ts';
+import { localSpeech } from './local-speech.ts';
+import { DatabaseSync } from 'node:sqlite';
+import { History } from './history.ts';
+import { Checkpoint } from './checkpoint.ts';
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import { createServer as createSecureServer } from 'node:https';
 import { createReadStream, readFileSync, realpathSync, statSync } from 'node:fs';
@@ -24,6 +29,21 @@ function http(req: IncomingMessage,res: ServerResponse) {
   res.setHeader('Permissions-Policy','camera=(), microphone=(self), geolocation=()');
   res.setHeader('Content-Security-Policy',"default-src 'self'; connect-src 'self'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'");
   if (!allowed(req)) return res.writeHead(403).end();
+  if(req.url==='/local-speech'&&req.method==='POST'){
+    const host=req.headers.host??'';
+    if(process.env.MIRAI_TRUST_GATE==='1'||!['127.0.0.1','::1','::ffff:127.0.0.1'].includes(req.socket.remoteAddress??'')||
+       !/^(127\.0\.0\.1|localhost)(:\d+)?$/.test(host)||
+       !['http://'+host,'https://'+host].includes(req.headers.origin??'')||
+       req.headers['content-type']!=='application/octet-stream')return res.writeHead(403).end();
+    const size=Number(req.headers['content-length']);
+    if(!Number.isInteger(size)||size<2||size>320000||size%2)return res.writeHead(400).end();
+    const chunks:Buffer[]=[];
+    req.on('data',chunk=>chunks.push(chunk));
+    req.on('end',()=>void localSpeech(Buffer.concat(chunks)).then(text=>{
+      res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'}).end(JSON.stringify({text}));
+    }));
+    return;
+  }
   if (req.headers.origin) res.setHeader('Access-Control-Allow-Origin',req.headers.origin);
   res.setHeader('Vary','Origin');
   if (req.method === 'OPTIONS') return res.writeHead(204,{'Access-Control-Allow-Methods':'GET, HEAD'}).end();
@@ -32,12 +52,13 @@ function http(req: IncomingMessage,res: ServerResponse) {
   if (path === '/health') return res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'}).end('{"ok":true}');
   // Serve only built public resources, never Vite source, server modules or checkpoints.
   const file = path === '/' ? '/index.html' : path;
-  if (/^\/(?:assets\/)?[\w.-]+$/.test(file) && types[extname(file)]) {
+  const mediaType = file === '/fusion-pixel-license.txt' ? 'text/plain; charset=utf-8' : types[extname(file)];
+  if (/^\/(?:assets\/)?[\w.-]+$/.test(file) && mediaType) {
     try {
       const root = realpathSync(join(import.meta.dirname,'../dist'));
       const target = realpathSync(join(root,file));
       if (target.startsWith(root+sep) && statSync(target).isFile()) {
-        res.writeHead(200,{'Content-Type':types[extname(file)]});
+        res.writeHead(200,{'Content-Type':mediaType});
         if (req.method === 'HEAD') return res.end();
         return createReadStream(target).on('error',() => res.destroy()).pipe(res);
       }
@@ -55,10 +76,25 @@ const help: Record<string,[string,string]> = {
   RATE_LIMIT:['操作太快，请稍后重试。','Please slow down.']
 };
 
-export function buildServer(dir: string, tls?: {cert:Buffer;key:Buffer}) {
-  const game = new Game(dir);
+export function buildServer(dir: string, tls?: {cert:Buffer;key:Buffer},clock?:()=>number) {
+  const db = new Checkpoint(dir);
+  const sql = new DatabaseSync(join(dir,'history.sqlite'));
+  const history = new History((q,...params)=>sql.prepare(q).all(...params),write=>{
+    sql.exec('BEGIN IMMEDIATE');
+    try { write(); sql.exec('COMMIT'); }
+    catch (err) { sql.exec('ROLLBACK'); throw err; }
+  });
+  const game = new Game(db,history,clock);
+  let expiry:ReturnType<typeof setTimeout>|undefined
+  history.schedule=due=>{
+    clearTimeout(expiry)
+    expiry=setTimeout(()=>game.expireVoices(),Math.max(1,due-Date.now()))
+    expiry.unref()
+  }
+  history.wake()
   const server = tls ? createSecureServer(tls,http) : createServer(http);
   const wss = new WebSocketServer({noServer:true,maxPayload:430_000,perMessageDeflate:false});
+  server.once('close',()=>{clearTimeout(expiry);game.dispose();sql.close();});
   server.on('upgrade',(req,socket,head) => {
     if (!allowed(req) || req.url !== '/ws' || wss.clients.size >= 64) {
       socket.end('HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n');
@@ -69,12 +105,11 @@ export function buildServer(dir: string, tls?: {cert:Buffer;key:Buffer}) {
   wss.on('connection',ws => {
     const budget = new Budget();
     const peer: Peer = {
+      flow:new Flow(),
       close:() => ws.close(4001,'Reconnected'),
       send:message => {
         if (ws.readyState !== WebSocket.OPEN) return;
-        if (ws.bufferedAmount > 1_000_000) return ws.terminate();
-        if (message.type === 'mic' && ws.bufferedAmount > 32_000) return;
-        ws.send(JSON.stringify(message));
+        peer.flow.send(message,!!peer.delta,ws.bufferedAmount,value=>ws.send(value),()=>ws.terminate());
       }
     };
     let alive = true;
@@ -84,17 +119,19 @@ export function buildServer(dir: string, tls?: {cert:Buffer;key:Buffer}) {
       if (ws.readyState === WebSocket.OPEN) ws.ping();
     },15_000);
     ws.on('pong',() => { alive = true; });
-    ws.on('close',() => { clearInterval(timer); game.disconnect(peer); });
+    ws.on('close',() => { clearInterval(timer); if(sql.isOpen)game.disconnect(peer); });
     ws.on('error',err => console.warn('[net] socket', (err as NodeJS.ErrnoException).code ?? err.name));
     ws.on('message',(data,binary) => {
+      let nonce;
       try {
         budget.take('frames',120);
         check(!binary && Buffer.isBuffer(data),'BINARY_FORBIDDEN');
         if (data.length > 12_000) budget.take('large',4);
-        const msg = parse(data.toString('utf8'));
+        const msg = parse(data.toString('utf8'),value=>{nonce=value});
         switch (msg.type) {
           case 'move': budget.take('move',65); break;
           case 'mic': budget.take('mic',30); break;
+          case 'replay': budget.take('replay',8,10_000); break;
           case 'voice': budget.take('voice',4,10_000); break;
           case 'chat': budget.take('chat',8); break;
           case 'join': budget.take('join',8,10_000); break;
@@ -103,10 +140,10 @@ export function buildServer(dir: string, tls?: {cert:Buffer;key:Buffer}) {
         game.handle(peer,msg);
       } catch (err) {
         const code = err instanceof Rejection ? err.message : 'INTERNAL';
-        if (code === 'INTERNAL') console.error('[net] handler',err instanceof Error ? err.name : 'failure');
-        const en = peer.member?.profile.target !== 'zh';
+        if (code === 'INTERNAL') console.error('[net] handler',err instanceof Error ? (err as NodeJS.ErrnoException).code ?? err.name : 'failure');
+        const en = peer.member?.profile.target === 'en';
         const message = help[code]?.[en ? 1 : 0] ?? (en ? 'Action unavailable.' : '当前无法执行该操作。');
-        peer.send({type:'error',code,message});
+        peer.send({type:'error',code,message,nonce});
         if (code === 'RATE_LIMIT') {
           try { budget.take('excess',10); } catch { ws.close(1008,'Rate limit'); }
         }

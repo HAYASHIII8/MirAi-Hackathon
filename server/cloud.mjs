@@ -1,3 +1,4 @@
+import { gate } from '../shared/gate.mjs'
 // Cloud entry: single process that binds $PORT on 0.0.0.0 for Render/containers.
 // It keeps the private-playtest password gate, validates the public Host/Origin,
 // then hands authenticated HTTP/WS requests to the existing local game server.
@@ -53,7 +54,7 @@ function loginPage(s, failed = false) {
     'Cache-Control': 'private,no-store',
     'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'"
   })
-  s.end(`<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><title>MirAi · 试玩入口</title><body style="background:#11263b;color:#ffdb90;font:17px system-ui;text-align:center;padding:16vh 4vw"><small>MirAi　/　PRIVATE PLAYTEST</small><h1>夜行列车</h1><form method=post><input style="font-size:18px;padding:12px;width:200px" name=p type=password placeholder="输入试玩口令" required><button style="font-size:18px;padding:12px;background:#9aedce;border:0">进入</button></form><p>${failed ? '口令不正确，请重试' : '进入后使用六位房间码与朋友汇合'}</p>`)
+  s.end(gate(failed))
 }
 
 server.on('request', (r, s) => {
@@ -89,4 +90,5 @@ server.on('upgrade', (r, s, h) => {
   return wsHandler(r, s, h)
 })
 
-server.listen(port, '0.0.0.0', () => console.log(`[cloud] http://0.0.0.0:${port} public=${origin} data=${dataDir}`))
+const bind = process.env.MIRAI_GATE_LOOPBACK === '1' ? '127.0.0.1' : '0.0.0.0'
+server.listen(port, bind, () => console.log(`[cloud] http://${bind}:${port} public=${origin} data=${dataDir}`))
