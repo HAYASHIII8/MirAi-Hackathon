@@ -5,3 +5,13 @@ web/**/*.woff2 binary
 web/index.html text eol=crlf
 web/public/pcm.js text eol=crlf
 web/src/fonts/LICENSE text eol=crlf
+*.mjs text eol=lf
+*.md text eol=lf
+*.sh text eol=lf
+*.csv text eol=lf
+research/** text=auto eol=lf
+cloudflare/tools/*.json text eol=lf
+cloudflare/playtest/** text=auto eol=lf
+*.png binary
+*.woff2 binary
+*.gif binary

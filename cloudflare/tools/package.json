@@ -1,0 +1,20 @@
+{
+  "name": "mirai-cloud-tools",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.12.0"
+  },
+  "devDependencies": {
+    "miniflare": "5.20261217.1",
+    "wrangler": "4.177.0",
+    "@cloudflare/workers-types": "5.20261217.1"
+  },
+  "scripts": {
+    "preview:play": "wrangler deploy --config ../../wrangler.playtest.jsonc --dry-run",
+    "preview:legacy": "wrangler deploy --config ../../wrangler.jsonc --dry-run",
+    "deploy:play": "npm --prefix ../.. run build && wrangler deploy --config ../../wrangler.playtest.jsonc --keep-vars --name mirai-5l-play",
+    "deploy:proxy": "cd ../playtest && wrangler pages deploy public --project-name mirai-5l-play --branch main",
+    "versions:play": "wrangler deployments list --config ../../wrangler.playtest.jsonc --name mirai-5l-play"
+  }
+}

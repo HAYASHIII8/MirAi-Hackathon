@@ -1,0 +1,268 @@
+{
+  "title": "MirAi · 五语学习研究样稿 · 港口的末班信",
+  "note": "五语桌测研究稿。含双方线索，依靠参与人自律隔离。无正式评分或联机功能。",
+  "design": [
+    {
+      "id": "zh",
+      "name": "中文 · 普通话",
+      "tag": "zh-Hans",
+      "title": "收件柜 · 听懂数量和物件",
+      "task": "把两张票、两把钥匙、两本书分放。先看物找词，再用数量短语向同伴确认。想练听力时由搭档读，愿意才显示拼音与声调。",
+      "focus": "张 zhāng ／ 把 bǎ ／ 本 běn",
+      "prompt1": "先圈数字和物件，不显示任何别人的数量。",
+      "prompt2": "我这儿有___。你看到的是什么？",
+      "prompt3": "示范用别的物件，例如“一把钥匙”。轻点才看拼音。",
+      "transfer": "转到图书角，把车票换为书，去掉拼音，换人问“几本书？”",
+      "assessment": "能让对方选对种类和数量。说对物件却错用量词，任务继续，私下再练搭配。没有声音不能判断声调。",
+      "sources": "[MIT 拼音与声调](https://web.mit.edu/~jinzhang/www/pinyin/tones/) · [CSB/SJU 量词表](https://employees.csbsju.edu/hjakubowski/classes/ChinaStudyAbroad/list_of_chinese_measure_words.htm)"
+    },
+    {
+      "id": "yue",
+      "name": "粵語 · 廣東話",
+      "tag": "yue-Hant-HK",
+      "title": "鐘樓 · 口述位置和追問",
+      "task": "按同一張地圖報位置，唔好用角色面向做參照。先聽同伴講，揀位置，再講返畀對方聽。粵拼按需揭開，粵語用字同普通話分開編寫。",
+      "focus": "喺 hai2 ／ 左邊 zo2 bin1 ／ 右邊 jau6 bin1",
+      "prompt1": "先搵地標，再搵方位詞。邊可以有唔同讀法。",
+      "prompt2": "個信箱喺___。你嗰邊點講？",
+      "prompt3": "用另一個地標示範「隻貓喺張枱隔籬」。唔好顯示搭檔張卡。",
+      "transfer": "轉去花墟，改用花檔做地標，換人指路。收起粵拼再問一次。",
+      "assessment": "搭檔能按描述指到正確位置。接受「左面」「左手邊」等同義說法。粵拼數字唔係答題門檻。",
+      "sources": "[香港中文大学 方位表达](https://www.cuhk.edu.hk/lin/cbrc/CantoneseGrammar/multimedia/07.htm) · [Open Cantonese 方位与变读](https://opencantonese.org/books/cantonese-life-1/unit-8/lesson-37/37-2-location-expressions-ii) · [粤拼方案](https://jyutping.org/jyutping/)"
+    },
+    {
+      "id": "en",
+      "name": "English · 英语",
+      "tag": "en",
+      "title": "报时台 · 听出变更并主动澄清",
+      "task": "听或读一段容易误会的改期通知。先标提前或延后，再追问变化量，最后用自己的话请对方确认。给熟练玩家带歧义的口语表达，允许对方改说直白版本。",
+      "focus": "earlier / later · by / at",
+      "prompt1": "先找方向词，区分改了多久与改到几点。",
+      "prompt2": "Do you mean … earlier or … later?",
+      "prompt3": "用另一种活动示范：Do you mean we should leave earlier? 不替玩家判断本轮的方向。",
+      "transfer": "列车换演出，数字和发问者都换。撤掉范句，听到含糊说法先澄清。",
+      "assessment": "分开记录澄清、方向和计算。能把不确定处问清就算交流成功，口音和是否逐字复读不计。",
+      "sources": "[British Council 澄清](https://learnenglish.britishcouncil.org/free-resources/speaking/a1/checking-understanding) · [Cambridge 提前](https://dictionary.cambridge.org/dictionary/english/bring-forward)"
+    },
+    {
+      "id": "ja",
+      "name": "日本語 · 日语",
+      "tag": "ja",
+      "title": "售票处 · 读告示，判断持续与截止",
+      "task": "先用时间轴区分“一段时间”和“完成一个动作”。点汉字才显示假名，下一张卡逐渐撤掉读音。用公告读法和向工作人员询问的礼貌说法各练一次。",
+      "focus": "まで ／ までに · 窓口（まどぐち）",
+      "prompt1": "把谓语放在一起看，是持续开放还是必须交到？",
+      "prompt2": "何時まで開いていますか。何時までに出せばいいですか。",
+      "prompt3": "异题示范「５時まで待ちます」「５時までに着きます」。避免把规则机械解释成是否包含整点。",
+      "transfer": "换到行李寄存处，区别服务时段和最后取件期限，改用另一组时间。",
+      "assessment": "能为两种行动标出正确时间并问清要求。口头说对与能独立读汉字分列，时间边界以场内明文为准。",
+      "sources": "[国际交流基金 まで与までに](https://www.jpf.go.jp/j/project/japanese/teach/tsushin/grammar/200911.html) · [Irodori 活动步骤](https://www.irodori.jpf.go.jp/assets/data/elementary01/pdf/Y_all.pdf#page=21)"
+    },
+    {
+      "id": "ko",
+      "name": "한국어 · 韩语",
+      "tag": "ko",
+      "title": "入港路 · 从音节拼读到礼貌指路",
+      "task": "找出地名最后一个音节的收音，连接方向助词再走路。先拼语块，再给搭档说整句。收音为 ㄹ 或无收音时接 로，其他收音通常接 으로。只针对这里的方向用法。",
+      "focus": "역으로 ／ 학교로 ／ 터널로",
+      "prompt1": "先看最后一个音节，判断有没有收音，是否为 ㄹ。",
+      "prompt2": "___(으)로 가세요. 어느 쪽으로 가면 돼요?",
+      "prompt3": "异题示范「공원으로 가세요」「교실로 가세요」。先判断方向传达是否成功，稍后再讲形式。",
+      "transfer": "从码头换到校内，依次换成学校、车站、教室，撤掉助词选项，交换指路人。",
+      "assessment": "听者能走到目标，单列助词和礼貌语使用。合义改述可通关；拼写无法证明实际发音。",
+      "sources": "[哥伦比亚大学 第七课](https://www.cc.columbia.edu/itc/ealac/korean/elementary/lesson7.html) · [HRD Korea 方向助词](https://epstopik.hrdkorea.or.kr/epstopik/eps_klt/EPS-TOPIK_textbook1.pdf#page=182)"
+    }
+  ],
+  "rounds": [
+    {
+      "id": 1,
+      "name": "票袋",
+      "scope": "车票数量 1 或 2，印章为星或月。",
+      "optionIDs": [
+        "1★",
+        "2☾",
+        "2★",
+        "1☾"
+      ],
+      "text": {
+        "zh": {
+          "goal": "找出装着车票的信封。",
+          "A": "信封里有两张车票。",
+          "B": "信封上盖着月亮印章。"
+        },
+        "yue": {
+          "goal": "搵出裝住車飛嘅信封。",
+          "A": "信封入面有兩張車飛。",
+          "B": "信封上面有個月亮印。"
+        },
+        "en": {
+          "goal": "Find the envelope with the tickets.",
+          "A": "There are two tickets in the envelope.",
+          "B": "The envelope has a moon stamp."
+        },
+        "ja": {
+          "goal": "切符が入った封筒を探してください。",
+          "A": "封筒に切符が２枚入っています。",
+          "B": "封筒には月のスタンプが押してあります。"
+        },
+        "ko": {
+          "goal": "표가 들어 있는 봉투를 찾으세요.",
+          "A": "봉투에 표가 두 장 들어 있어요.",
+          "B": "봉투에 달 모양 도장이 찍혀 있어요."
+        }
+      }
+    },
+    {
+      "id": 2,
+      "name": "报时钟",
+      "scope": "正对同一张地图。钟楼两侧各有上下两格。",
+      "optionIDs": [
+        "NE",
+        "NW",
+        "SE",
+        "SW"
+      ],
+      "text": {
+        "zh": {
+          "goal": "正对地图，找钟楼旁的信箱。",
+          "A": "信箱在钟楼左边。",
+          "B": "要找的信箱在下面一格。"
+        },
+        "yue": {
+          "goal": "望住張地圖，搵鐘樓隔籬嘅信箱。",
+          "A": "個信箱喺鐘樓左邊。",
+          "B": "要搵嘅信箱喺下面嗰格。"
+        },
+        "en": {
+          "goal": "Face the map. Find the mailbox beside the clock tower.",
+          "A": "The mailbox is to the left of the clock tower.",
+          "B": "You need the mailbox in the lower slot."
+        },
+        "ja": {
+          "goal": "地図を正面から見て、時計台のそばのポストを探してください。",
+          "A": "ポストは時計台の左にあります。",
+          "B": "探しているポストは下の段にあります。"
+        },
+        "ko": {
+          "goal": "지도를 정면에서 보고 시계탑 옆의 우체통을 찾으세요.",
+          "A": "우체통은 시계탑 왼쪽에 있어요.",
+          "B": "찾는 우체통은 아래 칸에 있어요."
+        }
+      }
+    },
+    {
+      "id": 3,
+      "name": "幕布",
+      "scope": "原定 19:00。变更量可能是 10 或 20 分钟。",
+      "optionIDs": [
+        "19:20",
+        "18:50",
+        "18:40",
+        "19:10"
+      ],
+      "text": {
+        "zh": {
+          "goal": "演出原定19:00开始，现在几点开场？",
+          "A": "演出提前了。",
+          "B": "时间调整了二十分钟。"
+        },
+        "yue": {
+          "goal": "場戲原定19:00開場，而家幾點開場？",
+          "A": "場戲提早咗開場。",
+          "B": "時間改咗二十分鐘。"
+        },
+        "en": {
+          "goal": "The show was scheduled for 19:00. When does it start now?",
+          "A": "The show has been brought forward.",
+          "B": "The time changed by twenty minutes."
+        },
+        "ja": {
+          "goal": "開演は当初19時の予定でした。変更後は何時ですか。",
+          "A": "開演時刻が早まりました。",
+          "B": "変更前と変更後の差は２０分です。"
+        },
+        "ko": {
+          "goal": "공연은 원래 19시에 시작할 예정이었어요. 지금은 몇 시에 시작해요?",
+          "A": "공연 시작 시간이 앞당겨졌어요.",
+          "B": "변경 전과 후의 시간 차이는 20분이에요."
+        }
+      }
+    },
+    {
+      "id": 4,
+      "name": "末次收件",
+      "scope": "依次报窗口开放到几点、交信最晚时间。",
+      "optionIDs": [
+        "18:00/17:30",
+        "19:00/17:30",
+        "18:00/17:00",
+        "19:00/17:00"
+      ],
+      "text": {
+        "zh": {
+          "goal": "先报窗口关闭时间，再报交信截止时间。",
+          "A": "窗口一直开放到十八点。",
+          "B": "最晚须在十七点半交信。"
+        },
+        "yue": {
+          "goal": "先講櫃位幾點閂，再講最遲幾點交信。",
+          "A": "個櫃位開到下晝六點。",
+          "B": "最遲要喺下晝五點半交信。"
+        },
+        "en": {
+          "goal": "Give the closing time first, then the deadline for the letter.",
+          "A": "The counter stays open until 18:00.",
+          "B": "Hand in the letter by 17:30."
+        },
+        "ja": {
+          "goal": "窓口が閉まる時刻と手紙の提出期限を順番に答えてください。",
+          "A": "窓口は１８時まで開いています。",
+          "B": "１７時３０分までに手紙を出してください。"
+        },
+        "ko": {
+          "goal": "창구가 닫히는 시각과 편지 제출 마감 시각을 순서대로 말하세요.",
+          "A": "창구는 18시까지 열려 있어요.",
+          "B": "17시 30분까지 편지를 내세요."
+        }
+      }
+    },
+    {
+      "id": 5,
+      "name": "归港",
+      "scope": "地图上下固定。左右各有桥和隧道入口。",
+      "optionIDs": [
+        "L-bridge",
+        "R-tunnel",
+        "L-tunnel",
+        "R-bridge"
+      ],
+      "text": {
+        "zh": {
+          "goal": "面向地图，选择方向和通道。",
+          "A": "请向右走。",
+          "B": "请走隧道。"
+        },
+        "yue": {
+          "goal": "望住張地圖，揀方向同通道。",
+          "A": "唔該向右行。",
+          "B": "唔該行隧道。"
+        },
+        "en": {
+          "goal": "Face the map. Choose a direction and a passage.",
+          "A": "Go to the right.",
+          "B": "Take the tunnel."
+        },
+        "ja": {
+          "goal": "地図を正面から見て、方向と通り道を選んでください。",
+          "A": "右に進んでください。",
+          "B": "トンネルを通ってください。"
+        },
+        "ko": {
+          "goal": "지도를 정면에서 보고 방향과 통로를 고르세요.",
+          "A": "오른쪽으로 가세요.",
+          "B": "터널로 가세요."
+        }
+      }
+    }
+  ]
+}

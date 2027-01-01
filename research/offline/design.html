@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="zh-Hans"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'"><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>MirAi · 花房谜题与十屏交互草案</title><style>*{box-sizing:border-box}body{margin:0;font:15px/1.7 var(--font-sans,"Segoe UI","Microsoft YaHei",sans-serif);color:var(--foreground,#18273b);background:var(--background,#fff);overflow-wrap:anywhere}header,.tone,aside{padding:18px;border-radius:var(--radius,12px);background:var(--muted,#f1f5f7)}h1{font-size:1.6em;line-height:1.32;margin:.4em 0}h2{margin:1.4em 0 .45em;line-height:1.4;font-size:1.27em}h3{margin:.7em 0 .35em;font-size:1.08em}p{margin:.55em 0}b,summary{font-weight:650}small,.sub{font-size:.85em;color:var(--muted-foreground,#546477)}details{border-top:1px solid var(--border,#dae3e8);padding:.28em 0}details[open]{margin-bottom:.4em}summary{padding:.5em 0;cursor:pointer;line-height:1.55}summary:hover{color:var(--primary,#095e71)}a{color:var(--foreground,#075c73);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--chart-2,#1a8c87)}.badge{display:inline-block;font:600 .84em/1.8 var(--font-mono,monospace);color:var(--foreground,#254665);letter-spacing:.06em}nav{display:flex;gap:10px;flex-wrap:wrap;padding:.8em 0}.row,.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}.key{padding-left:12px;border-left:3px solid var(--chart-2,#168476)}img{width:100%;height:auto;vertical-align:top;border-radius:6px}figure{margin:0}figcaption{font-size:.9em;margin:.6em 0}ol,ul{padding-left:1.45em}li{margin:.35em 0}table{border-collapse:collapse;width:100%;font-size:.94em}td,th{vertical-align:top;text-align:left;border-bottom:1px solid var(--border,#dae3e8);padding:.6em .35em}th:first-child,td:first-child{width:23%}tr:last-child td{border:0}h2,details{scroll-margin-top:10px}.pill{display:inline-block;padding:2px 9px;background:var(--secondary,#eef4f6);color:var(--secondary-foreground,#174558);border-radius:8px;font-size:.82em}.langline{font-size:1.12em;line-height:1.55;margin:.5em 0}.key b{margin-right:10px}code{word-break:break-word;font-size:.9em}summary:focus-visible,a:focus-visible{outline:3px solid var(--ring,#0c7475)}@media(max-width:580px){body{font-size:14px}.row{grid-template-columns:minmax(0,1fr)}.two{gap:8px}td:first-child,th:first-child{width:27%}}@media print{details{break-inside:avoid}header{break-after:avoid}nav{display:none}}
+html{overflow-wrap:anywhere}body{max-width:1050px;margin:0 auto;padding:clamp(14px,4vw,42px)}table{max-width:100%}summary{cursor:pointer}a{overflow-wrap:anywhere} .shelf{font-size:14px;margin:0 0 1.3rem;padding:.9rem 1rem;background:#ecf4ec;color:#153e37;border:1px solid #b6d4c8;border-radius:10px} .shelf a{color:#11594b;text-decoration:underline}</style><body>
+<div class="shelf">离线研究稿　·　与游戏进度无关　　<a href="design.html">设计</a>　<a href="languages.html">五语桌测</a>　<a href="assessment.html">观察方法</a>　<a href="chapters.html">选题册</a></div>
+<header><span class="badge">MIRAI　/　早期设计草案　2026.12.30</span><h1>让每个人都有一句值得问的话</h1>先让五种语言都能结伴完成一次冒险，再看玩家能否换个场景自己说、愿不愿意再次同队。五语教学桌测卡与本报告一起使用。</header>
+
+
+<h2 id="a">A　关卡为何需要对方</h2>
+<p>《雨借花房》是独立的纸笔构想。这里保留十二个机制与沟通难点，供改编讨论。当前游戏主线为四章列车故事。</p>
+
+<p><b>《雨借花房》</b>　孩子送来一个空杯，花房的雨水和种子纸卷同时失踪。守渡人 Ivo 记得一截蓝袖子，屋顶管理员 Rin 保存水路记录，造纸师 Paz 知道谁有权查看图纸。第一幕让玩家形成猜想，第二幕推翻一部分，第三幕分清水与纸的路径，末幕把交还物件与尊重约定放在一起。猫只教问法，不判人物有罪。</p>
+
+<details><summary>01　离散时窗与例外 · The last lift</summary><p>读门禁开始时间→核对末限能否含端点→按完整班表划去专车和取消班。逐条报废票。</p>
+<p><b>要说的话　</b>说清是否含边界。先请对方解释 by，再请其复述原班表序号。</p>
+<p><b>容易误解　</b>删掉首班后重新数车次容易误删。回到未划线原表，保留序号。</p>
+</details>
+<details><summary>02　网格删边寻路 · A walk on wet glass</summary><p>先约定列在前，标四条不可走的边。引路者报下一格，走者复述后移动纸币。</p>
+<p><b>要说的话　</b>用 from 与 to，先复述坐标再移动。</p>
+<p><b>容易误解　</b>把禁边理解成封掉整格会堵死终点。擦边重画，出错退回上个点。</p>
+</details>
+<details><summary>03　奇偶叠片 · Rain negatives</summary><p>按编号报打孔位置，搭档逐次翻硬币。末位倒序核查每格次数。</p>
+<p><b>要说的话　</b>说 once / twice 和 odd / even。</p>
+<p><b>容易误解　</b>认为出现过就亮会点亮全部。每片设一张使用签，重复报告不再翻。</p>
+</details>
+<details><summary>04　痕迹与全序 · What came first</summary><p>每人把证词改写成先后箭头。第二人反向复述，串成完整链。</p>
+<p><b>要说的话　</b>交换 before 和 after 的主从句。</p>
+<p><b>容易误解　</b>把 after 的主句放在前面。让证人说 Which happened earlier? 再重排相邻两张。</p>
+</details>
+<details><summary>05　听觉分段和方向解码 · The spool on the nail</summary><p>先复述分组，确认倒带单位，读回原始节奏，再查表逐位修正。</p>
+<p><b>要说的话　</b>用 short / long 读回，先问是哪一端。</p>
+<p><b>容易误解　</b>只反转组序会改变结果。丢音时请 A 发同一文字谱，禁止根据音色认人。</p>
+</details>
+<details><summary>06　力矩平衡 · The keeper’s arm</summary><p>先区分质量与力矩，左侧分别乘后加总，右侧先扣固定量再除。拨杆者说明验算。</p>
+<p><b>要说的话　</b>区分重量、距离与固定效果。</p>
+<p><b>容易误解　</b>把固定的钩重计入倍数会算错。写两栏单位后从零位复位。</p>
+</details>
+<details><summary>07　有序状态重放 · Three brass mouths</summary><p>在四张纸上逐帧记录。每位先读上一帧再执行自己的变更，不能拿原始状态反复代入。</p>
+<p><b>要说的话　</b>把 was 与 became 分开，按事件复述。</p>
+<p><b>容易误解　</b>把右移当成最右端丢失。检查移位前后开启数相同，错则回前一帧。</p>
+</details>
+<details><summary>08　坐标镜像与旋转 · The back of the ticket</summary><p>说明轴线，翻转，绕中心用纸格转向，最后平移。共同签下中间格。</p>
+<p><b>要说的话　</b>复述 clockwise 与 west 的参照系。</p>
+<p><b>容易误解　</b>连格名一起转会读错。固定底纸，只转描点纸。越界先查轴。</p>
+</details>
+<details><summary>09　流量守恒与下界 · Where the water went</summary><p>画两行两列，报行和与列和。一人给上界，另一人用正整数给下界，交叉复算。</p>
+<p><b>要说的话　</b>用 at least / at most 区分上下界。</p>
+<p><b>容易误解　</b>允许零会多出另一种组合。重读 positive 并把每格先放一枚筹码。</p>
+</details>
+<details><summary>10　有限容错的证词反证 · The faulty arrow</summary><p>逐地点假设为真，逐牌计冲突。先报错误牌，再解释为何其余地点不合。</p>
+<p><b>要说的话　</b>用 neither … nor 与 if … then 做反证。</p>
+<p><b>容易误解　</b>09 的水流去向不能证明纸卷也在那里。要求给出完整反证表，不能凭上题猜。</p>
+</details>
+<details><summary>11　语义作用域和授权审阅 · Permission in pencil</summary><p>把引号内许可转述成对象、受众、截止点、动作四栏，再用反例问一次能否在正午执行。</p>
+<p><b>要说的话　</b>把 may 与 must not 分开。</p>
+<p><b>容易误解　</b>允许入园不等于允许查看。模糊时封存，向持条款者重问，不给默认同意。</p>
+</details>
+<details><summary>12　最短倾倒与状态搜索 · A measure to take home</summary><p>读容器上限与目标，列可达状态，依次由不同席提出操作，下一席复述新三元组，禁止跳步。</p>
+<p><b>要说的话　</b>用 until 与 unless 说停止条件。</p>
+<p><b>容易误解　</b>中途停倒可伪造一步解。每步检查倒空或接满及总量守恒，错退上态。</p>
+</details>
+
+
+<p>重玩设想　第一次带回黄铜雨尺、折纸杯或蓝书签。第二次交换角色，更换线索条件，给旧物添上背面的纪念邮戳。共同摆件与个人练习记录分开。</p>
+
+
+<h2 id="b">B　先让玩家看懂下一步</h2>
+<p><b>美术提案。</b> 以 16 像素为地面格，自绘人 16×24、猫 13×9、门高 32、墙体 48、屋面 24。人物与门高比 3∶4。人物脚下统一基线，步行按移动方向转身，保留左右脚和过渡动作。地面用低对比重复纹，植被围边不遮路，墙面轮廓压暗，可调查物加偏暖描边及文字。使用整数倍率与相机对齐。手机文字独立排版，日文假名、韩文收音、港式字形在真实设备复核。</p>
+
+<div style="display:flex;flex-wrap:wrap;gap:5px"><div style="padding:16px;border-radius:var(--radius,10px);background:#242340;color:#fff;flex:1 1 104px">共用墨色<br/>#242340</div><div style="padding:16px;border-radius:var(--radius,10px);background:#93504A;color:#fff;flex:1 1 104px">家园木纹<br/>#93504A</div><div style="padding:16px;border-radius:var(--radius,10px);background:#F8C676;color:#16152d;flex:1 1 104px">炉光<br/>#F8C676</div><div style="padding:16px;border-radius:var(--radius,10px);background:#275565;color:#fff;flex:1 1 104px">夜港<br/>#275565</div><div style="padding:16px;border-radius:var(--radius,10px);background:#A6E4D5;color:#16152d;flex:1 1 104px">查验<br/>#A6E4D5</div><div style="padding:16px;border-radius:var(--radius,10px);background:#FFF0D3;color:#16152d;flex:1 1 104px">纸面<br/>#FFF0D3</div></div>
+<p>以“潮汐信社”为候选品牌。猫耳负形邮戳配信封，宠物蹲坐等待，只有被点时抬爪。社交页优先现代会话结构，调查页改用笔记页。手机社交竖屏底栏，冒险横屏左摇杆右侧情境键。桌面和平板侧栏。始终保留键盘、点击与键入替代。</p>
+
+<table><tr><th>十屏设计</th><th>建议操作</th></tr>
+<tr><td>进入</td><td>先显示独自试一回与加入朋友，保留已有练习语。房码预填后再次确认。 </td></tr>
+<tr><td>角色创建</td><td>同屏预览搭档体型，旋转、随机、撤销分开，检查昵称不挡头发。 </td></tr>
+<tr><td>猫咪选择</td><td>预览一段待机反应、一个求助范例，造型不决定教学能力。 </td></tr>
+<tr><td>好友列表</td><td>按可邀、稍后、离线组织，显示谁在等你，无推荐排名。 </td></tr>
+<tr><td>聊天</td><td>会话头固定听众和频道，群聊只露私信数量。 </td></tr>
+<tr><td>家园布置</td><td>先看占地，再确认或撤销。同款可多放，冲突时保留原位置。 </td></tr>
+<tr><td>案件选择</td><td>列人数、练习功能、时长估计和存档位置。先展示一个适合当前队伍的案。 </td></tr>
+<tr><td>线索调查</td><td>点目标走近，停稳后按 E 或操作键读证，近旁直接问同伴。去掉只看一个数字就能锁定答案的选项。 </td></tr>
+<tr><td>背包收藏</td><td>看出处、同行范围、展出位置，允许收起。隐藏未解谜底。 </td></tr>
+<tr><td>章节结算</td><td>票根入框、壁炉亮起、相框落定，约 1.2 秒，可跳过和减弱动效，静帧仍能看清。 </td></tr>
+</table>
+<p>试题设计注意　若两个行李选项的数量和颜色都不同，单靠数量就能答题。改为两种数量与两种颜色的四格组合，再分别遮去双方的信息。</p>
+<h2 id="c">C　从临时组队到下次主动开口</h2>
+<p>社交设想　约好同玩的朋友先确认队伍和聊天范围。进家、同行、修改共同布置分别确认。未出发的住户可以留在家中，不能取得在局者的私证。听众改变后先暂停发言，等本人再次确认。</p>
+
+<p>验证思路　允许每人自由选择练习语。比较换位重玩时，玩家能否不用范句就问清关键差异。把再约与实际回访分开记录。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+</body></html>

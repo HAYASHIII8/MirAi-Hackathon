@@ -31,6 +31,10 @@ export class GameRoom {
 
   async alarm(){this.game.expireVoices()}
 
+  get upgradeHeaders() {
+    return { 'X-MirAi-Protocol':'motion-v1' }
+  }
+
   async fetch(request) {
     if (request.headers.get('Upgrade')?.toLowerCase() !== 'websocket') {
       return new Response('WebSocket upgrade required', { status: 426 })
@@ -97,6 +101,6 @@ export class GameRoom {
         }
       }
     })
-    return new Response(null, { status: 101, webSocket: client, headers: { 'X-MirAi-Protocol':'motion-v1' } })
+    return new Response(null, { status: 101, webSocket: client, headers: this.upgradeHeaders })
   }
 }

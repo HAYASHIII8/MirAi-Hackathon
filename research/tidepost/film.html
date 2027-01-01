@@ -1,0 +1,9 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>潮汐信社 · 原创无声概念片</title><link rel="stylesheet" href="paper.css"><style>
+#movie{width:100%;max-width:1152px;display:block;margin:auto;border-radius:6px;background:#21233d}
+input[type=range]{padding:0;width:100%;accent-color:#216c72;cursor:pointer}
+#shots button{flex:1;min-width:90px}
+</style><body><div class="wrap"><div class="bar"><a class="brand" href="index.html"><span data-seal></span><span>潮汐信社<em>TIDEPOST</em></span></a><b>24 秒无声概念片　/　独立绘制演出</b><a href="index.html">返回体验</a></div>
+<canvas width="1152" height="648" id="movie" aria-label="潮汐信社六镜无声动画"></canvas>
+<div class="row"><button class="primary" id="play">播放</button><input class="grow" aria-label="时间" type="range" id="scrub" min="0" max="24" step="0.05" value="0"><b class="mono" id="time"></b></div>
+<div class="row" id="shots"></div><p class="note" style="margin-top:16px">点击播放或选择镜头预览。画面由本地脚本实时绘制，无声，无需下载视频。</p></div>
+<script src="art.js"></script><script src="data.js"></script><script src="film.js"></script></body></html>

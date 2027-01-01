@@ -1,0 +1,11 @@
+{
+  "name": "mirai-5l-play",
+  "pages_build_output_dir": "public",
+  "compatibility_date": "2026-12-29",
+  "services": [
+    {
+      "binding": "WORKER",
+      "service": "mirai-5l-play"
+    }
+  ]
+}

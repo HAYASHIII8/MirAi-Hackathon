@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-Hans">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MirAi · 美术工作台</title>
+<link rel="stylesheet" href="/src/workshop.css">
+<body>
+<main>
+  <header><strong>MirAi <span>／ 美术工作台</span></strong> <a href="/">返回游戏 →</a></header>
+  <p>独立调试页 · 使用游戏绘制函数，不读取玩家档、不连接游戏房间。暂停后用方向键逐帧看细节。</p>
+  <div class="controls">
+    <label>场景
+      <select id="area">
+        <option value="station">候车</option>
+        <option value="control">分房 · 控制室</option>
+        <option value="platform">分房 · 站台</option>
+        <option value="archive">分房 · 档案室</option>
+        <option value="office">分房 · 值班室</option>
+        <option value="reunion">汇合</option>
+        <option value="solved">章末</option>
+      </select>
+    </label>
+    <button id="play" type="button">暂停</button>
+    <label class="scrub">帧 <input id="frame" type="range" min="0" max="47" value="0" step="1"></label>
+    <output for="frame" id="count">01 / 48</output>
+  </div>
+  <section id="gallery" aria-label="四章同帧对照">
+    <figure><canvas width="360" height="210" aria-label="夜车灯廊"></canvas><figcaption><b>01</b>午夜列车的秘密</figcaption></figure>
+    <figure><canvas width="360" height="210" aria-label="水岸铁桥"></canvas><figcaption><b>02</b>不存在的站台</figcaption></figure>
+    <figure><canvas width="360" height="210" aria-label="邮政分拣厅"></canvas><figcaption><b>03</b>未寄达的信</figcaption></figure>
+    <figure><canvas width="360" height="210" aria-label="晨光高架站"></canvas><figcaption><b>04</b>最后一班列车</figcaption></figure>
+  </section>
+  <div class="controls">
+    <label>朝向 <select id="direction"></select></label>
+    <label>造型 <select id="look"><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
+    <label>伙伴 <select id="pet"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label>
+    <label><input type="checkbox" id="walk" checked> 展示步态</label>
+    <button id="latch" type="button">重播机关</button>
+  </div>
+  <section id="samples">
+    <figure><canvas id="actor" width="16" height="19" aria-label="人物"></canvas><figcaption>角色</figcaption></figure>
+    <figure><canvas id="animal" width="13" height="9" aria-label="宠物"></canvas><figcaption>伙伴</figcaption></figure>
+    <figure><canvas id="lock" width="48" height="24" aria-label="机关"></canvas><figcaption>机关 · <span id="switchFrame"></span></figcaption></figure>
+  </section>
+  <p>滑杆同步对照 48 个环境帧。步态每 16 格循环，待机跟随独立节奏。机关按 800 毫秒播放一次，结束后保持。实际游戏只在服务器确认激活后播放。</p>
+</main>
+<script type="module" src="/src/workshop.ts"></script>
+</body></html>

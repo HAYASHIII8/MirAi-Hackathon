@@ -13,8 +13,29 @@ import {scheduled} from './clock.ts'
 import {voiceContract} from './voice-contract.mjs'
 import {WebSocket} from 'ws'
 import {approach,route,wire,floor,gap,obstacles} from '../shared/path.ts'
-const {Miniflare,convertV4MiniflareOptions}=createRequire(import.meta.url)('miniflare')
-const cfg=JSON.parse(readFileSync('wrangler.jsonc','utf8'))
+const playtest=process.argv.includes('--playtest')
+const tools=createRequire(new URL('../cloudflare/tools/package.json',import.meta.url))
+let Miniflare,convertV4MiniflareOptions
+try {
+ ;({Miniflare,convertV4MiniflareOptions}=tools('miniflare'))
+} catch(cause) {
+ throw new Error('Run npm run setup:cloud with the project Node version first.',{cause})
+}
+const cfg=JSON.parse(readFileSync(playtest?'wrangler.playtest.jsonc':'wrangler.jsonc','utf8'))
+const proxy=playtest?'cloudflare/playtest/public/_worker.js':'cloudflare/pages/_worker.js'
+const proxyConfig=JSON.parse(readFileSync(playtest?'cloudflare/playtest/wrangler.jsonc':'cloudflare/pages/wrangler.jsonc','utf8'))
+assert.equal(proxyConfig.services[0].service,cfg.name)
+assert.equal(cfg.assets.run_worker_first,true)
+assert.equal(cfg.durable_objects.bindings[0].class_name,'GameRoom')
+// Only the local simulator translates the ephemeral loopback URL to the
+// production HTTPS origin. The real Pages proxy and gate are exercised as-is.
+const localBridge=`export default {fetch(r,env) {
+ const u=new URL(r.url), origin='https://mirai-5l-play.pages.dev'
+ const h=new Headers(r.headers)
+ if(h.get('origin')===u.origin)h.set('origin',origin)
+ h.set('host',new URL(origin).host)
+ return env.PAGE.fetch(new Request(origin+u.pathname+u.search,{method:r.method,headers:h,body:r.body,redirect:'manual'}))
+}}`
 const key=randomBytes(24).toString('hex')
 const dir=mkdtempSync(join(tmpdir(),'local-room-'))
 const bundle=await build({entryPoints:[cfg.main],bundle:true,write:false,format:'esm',platform:'neutral',target:'es2022',external:['node:*']})
@@ -56,7 +77,8 @@ const boot=async(secret=key,seed=false)=>{
  await off()
  const common={modules:true,compatibilityDate:cfg.compatibility_date,outboundService:()=>new Response(null,{status:403})}
  mf=new Miniflare(convertV4MiniflareOptions({cf:false,enableDevRegistry:false,host:'127.0.0.1',port:0,resourcePersistencePath:dir,workers:[
-  {...common,name:'edge',script:readFileSync('cloudflare/pages/_worker.js','utf8'),serviceBindings:{WORKER:'app'}},
+  ...(playtest?[{...common,name:'local',script:localBridge,serviceBindings:{PAGE:'edge'}}]:[]),
+  {...common,name:'edge',script:readFileSync(proxy,'utf8'),serviceBindings:{WORKER:'app'}},
   {...common,name:'app',script:seed?seedModule:bundle.outputFiles[0].text,compatibilityFlags:cfg.compatibility_flags,
    durableObjects:{ROOM:{className:'GameRoom',useSQLite:true}},bindings:{MIRAI_ACCESS_PASSWORD:secret},
    serviceBindings:{ASSETS:assets}}
@@ -82,7 +104,10 @@ async function player(n,token){
  const p={ws,log,send:(type,body={})=>ws.send(JSON.stringify({type,...body})),
   async barrier(){const count=log.length;p.send('ping');await wait(()=>log.slice(count).some(x=>x.type==='pong'),'pong')},
   async reject(type,body,code){const count=log.length;p.send(type,body);await p.barrier();assert(log.slice(count).some(m=>m.code===code),code)}}
- ws.on('upgrade',r=>assert.equal(r.headers['x-mirai-protocol'],'motion-v1'))
+ ws.on('upgrade',r=>{
+   assert.equal(r.headers['x-mirai-protocol'],'motion-v1')
+   if(playtest)assert.equal(r.headers['x-mirai-release'],'5L-Motion-R21-d2848d5')
+ })
  ws.on('message',buf=>{
   const m=JSON.parse(buf.toString())
   if(m.type==='probe')p.send('read',{mark:m.mark})
@@ -117,8 +142,10 @@ async function check(){
  assert.equal((await initial.fetch(origin)).status,204)
  await boot('')
  assert.equal((await login(key)).status,503)
+ if(playtest)assert.equal((await fetch(origin+'/')).status,503)
  await boot()
  assert.equal((await fetch(origin+'/pcm.js')).status,403)
+ if(playtest)assert.equal((await fetch(origin+'/healthz')).status,403)
  assert.equal((await fetch(origin+'/ws')).status,403)
  assert.equal((await login('x',{origin:'https://invalid.example'})).status,403)
  assert.equal((await login('x')).status,401)
@@ -237,6 +264,8 @@ async function check(){
  const n=a.log.length
  for(let i=0;i<10;i++)a.send('chat',{text:'sample'+i})
  await wait(()=>a.log.slice(n).some(m=>m.code==='RATE_LIMIT'),'chat budget')
+ // Start a clean rate window: the playtest counts successful sign-ins too.
+ if(playtest)await boot()
  for(let i=0;i<60;i++)assert.equal((await login('x')).status,401)
  assert.equal((await login('x')).status,429)
  console.log('PASS WebSocket and gate budgets')

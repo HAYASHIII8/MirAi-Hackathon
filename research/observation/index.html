@@ -1,0 +1,781 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light">
+<title>MirAi · 观察员速记卡</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#173934;--pine:#12483e;--leaf:#207460;--soft:#dcece1;--paper:#fffcf5;--rule:#d4dfd6;--sub:#516961;--gold:#ffda87;--rust:#a43823;--radius:18px;--g:12px;--font:system-ui,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif}
+body{margin:0;color:var(--ink);background-color:#f4f3eb;background-image:radial-gradient(#35584c13 .85px,transparent .85px);background-size:16px 16px;font:15px/1.55 var(--font);-webkit-text-size-adjust:100%;text-rendering:optimizeLegibility}
+main{width:min(1112px,100%);margin:auto;padding:0 26px max(14px,env(safe-area-inset-bottom));padding-top:env(safe-area-inset-top)}
+button,select,input{font:inherit;color:inherit;accent-color:var(--leaf);touch-action:manipulation}
+button,select{cursor:pointer;min-width:0;min-height:44px;border:1px solid var(--rule);border-radius:12px;background:#fffefa;padding:8px 13px;font-weight:650;line-height:1.35;transition:background-color .11s,transform .065s;color:var(--ink)}
+button{display:inline-flex;align-items:center;justify-content:center;gap:7px;-webkit-tap-highlight-color:transparent;user-select:none}
+button:active:not(:disabled){transform:translateY(1px);filter:brightness(.92)}
+button:disabled{cursor:default;opacity:.46}
+button:focus-visible,select:focus-visible,input:focus-visible,[tabindex]:focus-visible,summary:focus-visible{outline:3px solid #007eaa;outline-offset:2px}
+@media(hover:hover){button:hover:not(:disabled){box-shadow:inset 0 0 0 1.5px #29776865}}
+[hidden]{display:none!important}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{line-height:1.3;letter-spacing:-.02em}
+h1{font-size:clamp(28px,3vw,37px)}h2{font-size:22px}h3{font-size:16px}
+svg{display:block;flex:none}.ico{width:1.25em;height:1.25em;vertical-align:middle;stroke-width:1.8;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+b,strong{font-weight:720}
+small,.sub{font-size:13px;color:var(--sub)}
+.mono,.clocknum,.item time{font-variant-numeric:tabular-nums;font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace}
+.row,.between,.flex,.strip{display:flex;align-items:center;gap:9px}.between{justify-content:space-between}.flex{flex-wrap:wrap}
+.grow{flex:1;min-width:0}.stack{display:grid;gap:var(--g);min-width:0}
+.brandbar{height:78px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.brand{display:flex;align-items:center;gap:10px;font-size:17px;white-space:nowrap;font-weight:700}
+.word{font:italic 700 28px Georgia,"Times New Roman",serif;letter-spacing:-1.4px}.brandname{border-left:1px solid #c3d2c8;padding-left:12px}
+.logo{width:38px;height:38px}
+.privacy{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:650;color:var(--sub)}
+.ghost{border:0;background:transparent;min-height:40px;padding:6px 9px}
+.primary,button[aria-pressed=true]{color:white;background:var(--pine);border-color:transparent}
+.soft{background:var(--soft);border-color:transparent}
+.danger{background:#fff0e8;color:var(--rust);border-color:#f2caba}
+.danger.fill{color:white;background:var(--rust);border-color:transparent}
+#setup{max-width:914px;margin:clamp(8px,8vh,92px) auto 0;background:var(--paper);display:grid;grid-template-columns:42% 58%;border-radius:26px;overflow:hidden;box-shadow:0 18px 56px #14372c12,0 2px 6px #15343309;border:1px solid #d2dbcf}
+.cover{background:#11493e;color:#f9f8eb;padding:36px 32px 0;position:relative;display:flex;flex-direction:column;justify-content:space-between;isolation:isolate;overflow:hidden}
+.overline{font:700 12px/1.3 var(--font);letter-spacing:.13em;display:flex;align-items:center;gap:9px;color:#e3f0bf}
+.dash{width:25px;background:#dcf09c;height:2px}
+.cover h1{margin:16px 0 12px;font-size:36px;letter-spacing:.015em}
+.cover p{max-width:21em;color:#d3e5dc;line-height:1.8}
+.landscape{width:calc(100% + 64px);margin:24px -32px 0;height:auto}
+.setupform{display:grid;gap:21px;padding:36px 40px;align-content:center}
+.setupform h2{font-size:25px}
+.inputtitle{font-weight:650;margin-bottom:8px}
+.pick{display:flex;align-items:stretch;gap:6px}
+.pick>*{flex:1;min-width:0}
+.checkline{display:flex;gap:11px;align-items:flex-start;padding:14px 15px;border:1px solid #ceddd0;border-radius:14px;font-size:14px;cursor:pointer;background:#f1f6ed}
+.checkline input{flex:none;margin:1px 0 0;width:21px;height:21px}
+.checkline small{display:block;margin-top:4px;line-height:1.45}
+#start{font-size:17px;min-height:54px;letter-spacing:.03em}
+#start:disabled{opacity:1;background:#dce4dc;color:#54695f}
+.smallnote{font-size:13px;color:var(--sub);line-height:1.55}
+.offlineNote{text-align:center;font-size:13px;color:var(--sub);margin:18px 0 8px}
+#headerBtns{gap:6px}.topbtn{padding:8px 12px;border-radius:10px;min-height:40px;background:var(--paper)}
+#historyTop{display:none}
+#work{display:grid;grid-template-columns:minmax(0,1.44fr) minmax(300px,1fr);gap:18px;align-items:start}
+.pad{display:grid;gap:var(--g);min-width:0}
+.ticket{position:relative;display:grid;align-items:center;grid-template-columns:1.14fr 1fr 1fr;gap:2px;border-radius:var(--radius);padding:18px 4px;background:#11483e;overflow:hidden;color:#fff}
+.ticket>div{min-width:0;display:grid;gap:4px;text-align:center}
+.ticket>div+div{border-left:1px dashed #a6ccbb66}
+.ticket .clocknum{font-weight:700;font-size:clamp(24px,3.1vw,36px);letter-spacing:-.05em;line-height:1.1}
+.ticket small{font-size:13px;color:#d1e3d9;font-weight:500}
+.ticket .first .clocknum{color:#ddfda1}.ticket .lost .clocknum{color:#ffdc96}
+.ticket.hold{background:#6b412b}
+.tickdot{width:8px;height:8px;border-radius:100%;display:inline-block;background:#d3f594;vertical-align:1px;margin-right:6px}
+.hold .tickdot{background:#ffce83}
+.ticket:before,.ticket:after{content:"";width:11px;height:16px;border-radius:12px;position:absolute;top:calc(50% - 8px);background:#f5f4ed;left:-6px}
+.ticket:after{left:auto;right:-6px}
+.context{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:7px}
+.trip{display:flex;background:#e5e9df;border-radius:12px;padding:3px;gap:3px}
+.trip button{background:transparent;border:0;font-size:15px;flex:1;white-space:nowrap;padding:6px 9px;border-radius:10px}
+.trip button[aria-pressed=true]{background:#fffef8;color:var(--ink);box-shadow:0 1px 4px #24443c1c}
+.context select{background:var(--paper);padding:6px 7px;font-weight:650}
+#seats{display:flex;gap:8px}
+#seats button{flex:1;min-height:61px;border-radius:14px;padding:7px 4px;flex-direction:column;gap:2px;background:#fffcf6;box-shadow:0 2px 0 #1b4f3510}
+#seats b{font-size:19px;line-height:1.2}
+#seats .mono{font-size:12px;font-weight:500;color:var(--sub)}
+#seats button[aria-pressed=true]{background:#d5f19c;color:#193832;border-color:#89af60;box-shadow:inset 0 -2px #98be63}
+#seats button[aria-pressed=true] .mono{color:#2c5b3f}
+#seats button.paused{background:#fff1d4;color:#87451e;border-color:#deac66}
+#seats button.paused[aria-pressed=true]{box-shadow:inset 0 0 0 2px #a95b28}
+#seats .withdrawn{background:#e6e6dd;color:#485c56;opacity:1}
+.eventBox{padding:17px;border-radius:var(--radius);border:1px solid var(--rule);background:#fffdf6}
+.eventHead{margin-bottom:10px;min-height:35px}
+#who{font-size:16px;font-weight:750}
+#maybe{padding:5px 11px;font-size:13px;min-height:35px;border-radius:10px;white-space:nowrap}
+#maybe[aria-pressed=true]{color:#733909;background:#ffe3a9;border-color:#dda64c}
+.major,.minor{display:grid;gap:9px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.major button{padding:11px 2px;min-height:72px;gap:8px;font-size:17px;background:#f1f5ed;border-color:#d8e2d8;border-radius:14px}
+.major .ico{width:24px;height:24px}
+.major #ev-init{background:#145446;color:#fff;border-color:transparent}
+.major #ev-reply{background:#d8eddf;color:#144639;border-color:#c0dfcd}
+.major #ev-help{background:#ffdfa3;color:#57370c;border-color:#f1cf8b}
+.major #ev-used{background:#e3edef;color:#244d58;border-color:#cbdee0}
+.major button.hit,.minor button.hit{box-shadow:inset 0 0 0 2px #0c7660}
+.minor{margin-top:9px;grid-template-columns:1fr 1fr 1.4fr 1fr}
+.minor button{font-size:15px;gap:5px;min-height:48px;padding:7px 2px;border-radius:11px}
+#who.paused{color:#854312}
+.latest{border:1px solid #c9d8cd;background:white;border-radius:var(--radius);padding:10px 14px;display:grid;gap:8px;box-shadow:0 2px 0 #16372a08}
+.latest.pending{border-color:#da9e42;background:#fffbef}
+.lastHead{display:flex;justify-content:space-between;align-items:center;gap:7px}
+#lastBtn{justify-content:flex-start;text-align:left;flex:1;min-width:0;padding:5px 0;border:0;background:transparent;min-height:42px;font-size:16px}
+#lastBtn:disabled{opacity:1;font-size:14px;color:var(--sub)}
+.lastStamp{font:600 13px Consolas,monospace;color:#567367}
+.latest .ico.done{color:#1d8462}
+#undo{font-size:14px;min-height:40px;padding:5px 9px}
+.strip{gap:6px}
+.strip button{font-size:14px;padding:6px 7px;flex:1;min-height:40px;white-space:nowrap}
+#quick{min-height:41px;align-content:center}
+#quick .smallnote{font-size:13px}
+#quick .sep{flex:none;height:22px;border-left:1px solid var(--rule);margin:0 2px}
+.pausebar{display:flex;gap:8px}
+.pausebar button{flex:1;font-size:15px;min-height:46px}
+.pausebar .resume{background:#ffe5ba;border-color:#f1c084;color:#783e15}
+#history{border:1px solid var(--rule);border-radius:var(--radius);background:#fffdf8;overflow:hidden;min-height:400px}
+.histHead,.histFoot{padding:16px 18px}
+.histHead{border-bottom:1px solid var(--rule)}
+.histHead .sub{margin-top:3px}
+.histFoot{border-top:1px dashed var(--rule);color:var(--sub);font-size:13px}
+.historyList{max-height:500px;overflow:auto;overscroll-behavior:contain}
+.item{display:flex;align-items:center;gap:12px;width:100%;padding:12px 16px;text-align:left;justify-content:flex-start;border:0;border-bottom:1px solid #e8eae4;border-radius:0;background:transparent;min-height:66px}
+.item .seat{width:34px;height:34px;display:grid;place-items:center;border-radius:10px;font-size:16px;background:#e6f1e8;color:#1c614f;flex:none}
+.item .label{display:grid;gap:3px;flex:1}
+.item small{font-size:12px;font-weight:400;overflow-wrap:anywhere}
+.item time{font-size:13px;font-weight:500}
+.item.pending .seat,.flag{color:#865118;background:#ffe6b3}
+.flag{display:inline;font-size:12px;padding:2px 5px;border-radius:6px;margin-left:6px;white-space:nowrap}
+.empty{padding:36px 18px;text-align:center;display:grid;justify-items:center;gap:10px;color:var(--sub)}
+.empty>.ico{width:34px;height:34px;color:#609482}
+.keyline{margin-top:14px;color:var(--sub);font-size:13px;line-height:2}
+kbd{font:600 12px var(--font);padding:0 4px;background:var(--paper);border:1px solid var(--rule);border-radius:4px}
+dialog{width:min(480px,calc(100% - 22px));padding:0;border:1px solid #d1dacd;border-radius:22px;max-height:calc(100dvh - 22px);background:#fffcf5;color:var(--ink);box-shadow:0 18px 70px #001f1c35;overscroll-behavior:contain}
+dialog::backdrop{background:#09292480}
+.modalHead,.modalFoot{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fffcf5;position:sticky;z-index:2;padding:12px 18px}
+.modalHead{top:0;border-bottom:1px solid var(--rule)}
+.modalHead h2{font-size:20px}
+.modalFoot{bottom:0;border-top:1px solid var(--rule)}
+.modalFoot:empty{display:none}
+.modalBody{display:grid;gap:15px;padding:16px 18px 18px;min-width:0}
+.modalBody .historyList{max-height:62dvh;background:white;border:1px solid var(--rule);border-radius:12px}
+.modalBody select,.modalBody button{font-size:15px}
+.modalBody select{max-width:100%;padding:8px}
+.modalBody .pick{flex-wrap:wrap}
+.modalBody .pick button{min-width:45px;padding:7px 5px;font-weight:600;white-space:nowrap}
+.modalBody .field{display:grid;gap:6px}
+.field label,.field legend,.fieldname{font-size:14px;font-weight:700}
+fieldset{padding:0;margin:0;border:0;min-width:0}
+fieldset legend{padding:0 0 5px}
+.info{padding:12px 14px;border-radius:12px;background:#e9f1e8;font-size:14px;color:#284f42}
+.warn{background:#fff0d3;color:#723f10}
+hr{border:0;width:100%;border-top:1px dashed #c9d4c8;margin:0}
+#copyView{font:12px/1.6 monospace;overflow:auto;background:white;border:1px solid var(--rule);padding:10px;max-height:160px;white-space:pre;margin:0;user-select:all}
+#sr{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
+#notice{padding:9px 15px;background:#163c34;color:white;font-size:14px;border-radius:12px}
+#notice:empty{display:none}
+#work.ended{grid-template-columns:1fr;max-width:720px;margin:auto}
+#work.ended .pad>*:not(.ticket):not(#endBand):not(#seats):not(#notice){display:none}
+#work.ended #history{display:block}
+#endBand{font-size:14px}
+@media(min-width:761px) and (max-width:940px){
+ main{padding-inline:16px}#work{grid-template-columns:minmax(0,1.5fr) minmax(245px,1fr);gap:12px}
+ .major button{flex-direction:column;font-size:16px;gap:4px}.minor .ico{display:none}.eventBox{padding:12px}
+ .item{padding:10px;gap:7px}.context select{font-size:14px}.brandbar{height:66px}
+}
+@media(max-width:760px){
+ :root{--g:9px;--radius:15px}
+ main{max-width:550px;padding-inline:12px}
+ .brandbar{height:57px}.brand{gap:6px;font-size:15px}.word{font-size:23px}.brandname{padding-left:7px}.logo{width:30px;height:30px}
+ .privacy{font-size:12px;gap:3px}.privacy .ico{display:none}
+ #setup{margin:7px 0 0;grid-template-columns:1fr;border-radius:20px}
+ .cover{min-height:153px;padding:19px 20px 16px;display:block}
+ .cover h1{font-size:26px;margin:9px 0 7px}.cover p{max-width:55%;font-size:13px;line-height:1.55}
+ .landscape{position:absolute;right:-1px;bottom:0;margin:0;width:50%;z-index:-1;mask-image:linear-gradient(to right,transparent,#000 13%);-webkit-mask-image:linear-gradient(to right,transparent,#000 13%)}
+ .setupform{padding:20px;gap:15px}.setupform h2{font-size:21px}.checkline{padding:12px}
+ #work{grid-template-columns:100%;gap:10px}
+ #history:not(.mobile){display:none}.ended #history{display:block!important}
+ .keyline{display:none}#historyTop{display:inline-flex}
+ .topbtn{min-height:40px;font-size:14px;padding:6px 9px;gap:4px}
+ body.live .brandname{display:none}
+ .ticket{padding:13px 3px}.ticket small{font-size:12px}.ticket .clocknum{font-size:clamp(22px,6.6vw,30px)}
+ .trip button{font-size:14px;min-height:38px;gap:4px;padding:5px 2px}.context select{font-size:14px;padding:5px 6px}
+ .context{gap:6px}#seats{gap:6px}#seats button{min-height:53px;border-radius:12px}#seats b{font-size:17px}
+ .eventBox{padding:11px}.eventHead{margin-bottom:8px}#who{font-size:15px}
+ .major{gap:7px}.major button{font-size:16px;min-height:clamp(57px,8.5dvh,79px);flex-direction:column;gap:3px;padding:7px 2px;line-height:1.25}
+ .major .ico{width:22px;height:22px}
+ .minor{gap:6px;margin-top:7px}.minor button{font-size:14px;gap:3px;min-height:44px}.minor .ico{display:none}
+ .latest{padding:7px 10px;gap:5px}#lastBtn{font-size:15px;gap:5px}#undo{font-size:13px}
+ .strip{gap:5px}.strip button{font-size:14px;min-height:42px;padding:5px 4px}
+ .pausebar button{font-size:14px}.offlineNote{font-size:12px;margin:12px 0 6px}
+ .modalBody{padding:13px 14px;gap:12px}.modalHead,.modalFoot{padding:10px 14px}
+}
+@media(max-width:370px){
+ main{padding-inline:8px}.topbtn{padding-inline:7px;font-size:13px}.brand{gap:4px}.word{font-size:21px}
+ .context{gap:4px}.trip .ico,.topbtn .ico{display:none}.trip button,.context select{font-size:13px}
+ #seats .mono{font-size:11px}#seats b{font-size:16px}
+ #lastBtn,.strip button{font-size:13px}#lastBtn{gap:4px}.lastStamp{font-size:12px}
+ .setupform{padding:14px;gap:12px}.cover{min-height:137px;padding:16px}.cover h1{font-size:23px}.checkline{font-size:13px}
+ .modalBody .pick button{font-size:13px;min-width:40px}
+}
+@media(max-height:700px){
+ :root{--g:6px}.brandbar{height:48px}.ticket{padding:9px 2px}.ticket .clocknum{font-size:23px}.ticket>div{gap:1px}
+ .trip button{min-height:34px}.context select{min-height:40px}#seats button{min-height:44px;padding:4px}
+ .eventBox{padding:7px 8px}.eventHead{min-height:31px;margin-bottom:5px}#maybe{min-height:31px;padding-block:3px}
+ .major{gap:5px}.major button{min-height:49px;font-size:14px;gap:4px;padding:6px 1px;flex-direction:row}.major .ico{width:18px;height:18px}
+ .minor{margin-top:5px;gap:5px}.minor button{min-height:40px;font-size:13px}
+ .latest{padding:4px 8px;gap:3px}#lastBtn,#undo{min-height:35px}.strip button,#quick{min-height:37px}.pausebar button{min-height:41px}
+ .offlineNote{margin:7px 0 0}.cover{min-height:116px}.cover p{line-height:1.4}.setupform h2{font-size:19px}.inputtitle{margin-bottom:4px}
+ #start{min-height:44px}.cover h1{margin:5px 0}.checkline{padding:9px}.setupform{gap:10px;padding-block:12px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(min-width:761px) and (max-height:850px){
+ :root{--g:9px}.brandbar{height:60px}.ticket{padding:12px 3px}.ticket .clocknum{font-size:30px}#seats button{min-height:52px}
+ .eventBox{padding:12px}.major button{min-height:61px}.eventHead{margin-bottom:7px}.minor button{min-height:44px}
+ .latest{padding-block:6px}.histHead,.histFoot{padding-block:12px}.historyList{max-height:calc(100dvh - 350px)}
+ .offlineNote{margin:7px 0 0}.keyline{margin-top:8px}
+}
+@media(max-width:760px) and (min-height:735px){
+ .trip button{min-height:40px}#maybe{min-height:40px}.eventHead{margin-bottom:10px}
+ #seats button{min-height:58px}.eventBox{padding-block:13px}
+ .major button{min-height:clamp(64px,9.2dvh,86px)}
+ #undo,#lastBtn{min-height:44px}.minor button{min-height:46px}.strip button{min-height:44px}
+}
+@media(max-width:760px) and (min-height:810px){
+ :root{--g:11px}.ticket{padding-block:16px}.pausebar button{min-height:49px}.brandbar{height:60px}
+}
+@media(max-width:370px){.trip button{font-size:13px}.cover{padding-left:14px}.setupform h2{font-size:18px}}
+@media(max-width:760px) and (max-height:700px){
+ .live .offlineNote{display:none}.live main{padding-bottom:max(5px,env(safe-area-inset-bottom))}
+ .brandbar{height:46px}#setup{margin:1px 0 0}.cover{padding-top:13px;padding-bottom:10px}
+ .major button{min-height:49px;font-size:14px}.major .ico{width:17px;height:17px}
+ #quick .smallnote{line-height:1.25;font-size:12px}
+ .context select{padding-inline:4px}.trip button{font-size:13px}
+ .minor button{min-height:41px}.minor{grid-template-columns:1fr 1fr 1.25fr 1fr}
+ .setupform .smallnote{font-size:12px}.checkline small{font-size:12px}
+}
+@media(min-width:761px) and (max-height:700px){
+ .brandbar{height:48px}.ticket .clocknum{font-size:24px}.ticket{padding:7px}
+ :root{--g:6px}.major button{min-height:50px}.eventBox{padding:7px}
+ .keyline,.live .offlineNote{display:none}.latest{padding-block:4px}
+}
+</style>
+</head>
+<body>
+<main>
+<header class="brandbar">
+ <div class="brand">
+ <svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><rect x="1" y="1" width="38" height="38" rx="12" fill="#12483e"/><path d="m9 11 7 4q4-1.7 8 0l7-4v12q0 6-7 6h-3l-6 4v-4q-6-1-6-7z" fill="#e0f6ad"/><path d="M15 20v2m10-2v2m-7 2 2 1 2-1" fill="none" stroke="#15473b" stroke-width="2.2" stroke-linecap="round"/></svg>
+ <span class="word">MirAi</span><span class="brandname">观察员速记</span></div>
+ <span id="privacy" class="privacy"><span data-symbol="lock"></span>离线 · 不自动保存</span>
+ <div id="headerBtns" class="row" hidden>
+  <button class="topbtn" id="historyTop">记录 <span id="total">0</span></button>
+  <button class="topbtn" id="manage">管理</button>
+  <button class="topbtn primary" style="background:var(--pine)" id="save"><span data-symbol="save"></span>导出</button>
+ </div>
+</header>
+<section id="setup">
+ <div class="cover">
+  <div><div class="overline"><span class="dash"></span>观察员手卡</div>
+  <h1>先记下这一刻</h1><p>选席，点事件记时。<br>细节稍后补。</p></div>
+  <svg class="landscape" viewBox="0 0 360 250" aria-hidden="true">
+   <defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#11493e"/><stop offset="1" stop-color="#317366"/></linearGradient></defs>
+   <path fill="url(#sky)" d="M0 0h360v250H0z"/>
+   <g fill="#ffdf95"><circle cx="258" cy="71" r="45"/><path d="M101 53l3 9 9 3-9 3-3 9-3-9-9-3 9-3zM310 9l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM147 11l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/><circle cx="35" cy="39" r="2.5"/><circle cx="180" cy="65" r="2"/><circle cx="337" cy="76" r="2.5"/></g>
+   <path d="M0 133q60-40 116-15t131-10q60-29 113-12v154H0" fill="#438273"/>
+   <path d="M0 118q55 13 90 34l111-16 86-7 73-24v145H0" fill="#285e51"/>
+   <g fill="#0e4139"><path d="M275 150v-26h19v26m-17-28 5-41h6l5 41zm2-44v-9l7-6 7 6v9zm-4 0h22v4h-22z"/><path d="M323 131v-13h14v13h6v-23h8v23m-257 7V96l8 9v33m16 0v-24h15v24"/></g>
+   <path d="M282 71h8v5h-8z" fill="#ffdc9a"/>
+   <path d="m279 71-84-8v12z" fill="#ffda872b"/>
+   <path d="M0 153h360v97H0" fill="#679c88"/>
+   <path d="M30 233h36m106-26h60m67 27h50M35 213h34m215-19h28M96 238h56m90-14h37" stroke="#cce4bf" stroke-width="3" stroke-linecap="round"/>
+   <g fill="#123f37">
+    <path fill-rule="evenodd" d="M0 150h360v74h-10a35 35 0 0 0-70 0h-20a35 35 0 0 0-70 0h-20a35 35 0 0 0-70 0H80a35 35 0 0 0-70 0H0z"/>
+    <path d="M0 146h360v5H0z"/>
+   </g>
+   <path d="M0 153h360" stroke="#a6c590" stroke-width="3"/>
+   <g fill="#ef9a59" stroke="#133e35" stroke-width="3">
+    <rect x="-12" y="102" width="82" height="41" rx="6"/><rect x="73" y="102" width="73" height="41" rx="6"/>
+    <path d="M150 109q0-7 7-7h49q17 0 24 15l7 13q5 13-9 13h-78z"/>
+   </g>
+   <path d="M0 105h68m8 0h68m10 0h60M0 133h237" stroke="#ffdf9b" stroke-width="4"/>
+   <path d="M5 112h14v13H5zm20 0h14v13H25zm20 0h14v13H45zm39 0h14v13H84zm20 0h14v13h-14zm20 0h14v13h-14zm36 0h14v13h-14zm20 0h14v13h-14zm21 0h16l9 13h-25z" fill="#174d42"/>
+   <path d="M25 112h14v13H25zm59 0h14v13H84zm40 0h14v13h-14zm56 0h14v13h-14z" fill="#fff3b8"/>
+   <path d="M237 132l66-8v14z" fill="#ffdf9b50"/><circle cx="232" cy="133" r="3" fill="#fff9ce"/>
+   <path d="M0 228q45-26 77-9t68 31H0m360-45q-23 4-43 26l-79 19h122" fill="#0a3a34"/>
+   <path d="M311 231v-35l7 7q6-1 10 0l7-7v35m0-6q13 4 14-10" fill="#0a3a34" stroke="#0a3a34" stroke-width="4" stroke-linecap="round"/>
+  </svg>
+ </div>
+ <div class="setupform">
+  <h2>开场确认</h2>
+  <fieldset><legend class="inputtitle">参与人数</legend><div id="sizes" class="pick">
+   <button data-size="2" aria-pressed="true">2 人</button><button data-size="3" aria-pressed="false">3 人</button><button data-size="4" aria-pressed="false">4 人</button></div>
+  </fieldset>
+  <div class="between"><label for="observer"><b>观察员代号</b><br><small>双人观察时各选不同代号</small></label><select id="observer" aria-label="观察员代号"></select></div>
+  <label class="checkline"><input id="consent" type="checkbox" autocomplete="off"><span><b>每位参与者都已同意本次观察</b><small>开始后随机分配匿名码，可随时撤回。仅记行为，不记原话、身份或声音。</small></span></label>
+  <div class="stack" style="gap:8px">
+   <button id="start" class="primary" disabled>开始计时 <span data-symbol="arrow"></span></button>
+   <p class="smallnote">玩家可操作时再点开始。刷新或离开会丢失记录，需留存请手动导出。</p>
+  </div>
+ </div>
+</section>
+<section id="work" hidden>
+ <div class="pad">
+  <div class="ticket" id="ticket" role="timer" aria-live="off">
+   <div class="first"><small><span class="tickdot"></span><span id="wallLbl">墙钟</span></small><b id="wall" class="clocknum">00:00</b></div>
+   <div class="lost"><small id="pauseLbl">技术暂停</small><b id="lost" class="clocknum">00:00</b></div>
+   <div><small id="netLbl">扣暂停后</small><b id="net" class="clocknum">00:00</b></div>
+  </div>
+  <div id="endBand" class="info" hidden>本场已结束。可以核对明细、删除或导出。</div>
+  <div class="context">
+   <div class="trip" role="group" aria-label="当前题卡">
+    <button id="train" aria-pressed="true" aria-label="首局列车"><span data-symbol="train"></span>首局列车</button>
+    <button id="mail" aria-pressed="false" aria-label="潮汐邮局"><span data-symbol="mail"></span>潮汐邮局</button>
+   </div>
+   <select id="round" aria-label="轮次"></select>
+   <select id="stage" aria-label="阶段"></select>
+  </div>
+  <div id="seats" role="group" aria-label="正在观察的席位"></div>
+  <div class="eventBox">
+   <div class="eventHead between"><span id="who">记录行为</span><button id="maybe" aria-pressed="false">下条待核</button></div>
+   <div class="major" id="major"></div>
+   <div class="minor" id="minor"></div>
+  </div>
+  <div class="latest" id="latest">
+   <div class="lastHead">
+    <button id="lastBtn" disabled>点上方事件，立即记时</button>
+    <button id="undo" disabled><span data-symbol="undo"></span>撤销上条</button>
+   </div>
+   <div id="quick" class="strip"></div>
+  </div>
+  <div class="pausebar">
+   <button id="pauseOne"></button>
+   <button id="pauseAll"></button>
+  </div>
+  <div id="notice" role="status"></div>
+ </div>
+ <aside>
+  <div id="history">
+   <div class="histHead between">
+    <div><h3 id="historyTitle">现场记录</h3><p class="sub" id="summary"></p></div>
+    <button id="filter" class="ghost" aria-pressed="false">只看待核</button>
+   </div>
+   <div id="historyRows" class="historyList"></div>
+   <div class="histFoot">点记录可补记或删除。只导出已确认的观测，空值表示未记录。发言次数不代表掌握。</div>
+  </div>
+  <div class="keyline"><kbd>1</kbd>–<kbd>4</kbd> 切席　<kbd>F</kbd> 发起　<kbd>R</kbd> 回应　<kbd>H</kbd> 求助<br><kbd>P</kbd> 本席暂停或恢复　<kbd>Ctrl / ⌘ Z</kbd> 撤销上条</div>
+ </aside>
+</section>
+<footer class="offlineNote" id="foot" hidden>仅在本页暂存 · 刷新或离开会丢失 · 手动导出留存</footer>
+<div id="sr" role="status" aria-live="polite" aria-atomic="true"></div>
+</main>
+<dialog id="sheet" aria-labelledby="modalTitle">
+ <div class="modalHead"><h2 id="modalTitle"></h2><button class="ghost" id="close" aria-label="关闭"><span data-symbol="close"></span></button></div>
+ <div class="modalBody" id="modalBody"></div><div class="modalFoot" id="modalFoot"></div>
+</dialog>
+<script>
+'use strict';
+(()=>{
+const $=id=>document.getElementById(id);
+const paths={
+ lock:'M5 10h14v11H5z M8 10V7a4 4 0 1 1 8 0v3 M12 14v3',
+ arrow:'M4 12h16m-6-6 6 6-6 6',
+ save:'M12 3v12m-5-5 5 5 5-5 M4 15v5h16v-5',
+ close:'M5 5l14 14M19 5 5 19',
+ train:'M6 18q-2 0-2-3V6q0-3 3-3h10q3 0 3 3v9q0 3-2 3zM4 11h16M12 3v8M8 15h.1M16 15h.1M8 18l-3 3m11-3 3 3',
+ mail:'M3 5h18v14H3z M3 6l9 7 9-7',
+ init:'M4 16V5q0-2 2-2h12q2 0 2 2v10q0 2-2 2h-7l-5 4v-4q-2 0-2-1 M8 10h8m-3-3 3 3-3 3',
+ reply:'M20 16V5q0-2-2-2H6Q4 3 4 5v10q0 2 2 2h7l5 4v-4q2 0 2-1 M16 10H8m3-3-3 3 3 3',
+ help:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0 M9 9a3 3 0 1 1 5 2q-2 1-2 3M12 17h.01',
+ act:'M9 12V5a2 2 0 0 1 4 0v6-2a2 2 0 0 1 4 0v2a2 2 0 0 1 4 0v4q0 5-5 6H11q-2 0-4-3l-4-5q-1-3 2-3l4 4 M17 9v3',
+ offer:'M4 15l3-1 6 1q2 1 1 3M3 19l9 2q2 0 3-1l6-5q1-3-2-2l-5 3M9 6l4-4 4 4-4 4z',
+ used:'M8 10l-3 3a4 4 0 0 0 6 6l3-3M10 8l3-3a4 4 0 0 1 6 6l-3 3M9 15l6-6',
+ enter:'M13 4h7v16h-7M3 12h12m-5-5 5 5-5 5',
+ exit:'M11 4H4v16h7M9 12h12m-5-5 5 5-5 5',
+ obstacle:'M4 4h16v13H9l-5 4zM12 7v4m0 3h.01',
+ host:'M12 2l2 7 7 2-7 2-2 8-2-8-7-2 7-2z',
+ undo:'M9 5l-6 6 6 6M4 11h10a6 6 0 0 1 6 6v1',
+ tick:'M4 12l5 5L20 6',right:'M9 5l7 7-7 7',
+ pause:'M8 5v14M16 5v14',play:'M6 4l13 8-13 8z',
+ note:'M5 3h14v18H5zM9 8h6m-6 4h6m-6 4h3',
+ copy:'M7 7h13v14H7zM4 16H3V3h13v1',
+ stop:'M6 6h12v12H6z',
+ erase:'M4 6h16M9 3h6M6 6l1 15h10l1-15M10 10v7m4-7v7'
+};
+const icon=(k,c='')=>'<svg aria-hidden="true" class="ico '+c+'" viewBox="0 0 24 24"><path d="'+paths[k]+'"/></svg>';
+document.querySelectorAll('[data-symbol]').forEach(el=>el.outerHTML=icon(el.dataset.symbol));
+const slots='ABCD', stages=['入口','家','车站','分房','汇合','结算','回家'],topics=['澄清','时间','方向','描述','复述','邀约','协商','其他'],causes=['等待','看懂','技术','学习','拒答','未知'],channels=['口语','文字','动作'];
+const header=['pid','trial','stage','sec','pause','event','channel','function','episode','initiated','level','cause','used','observer'];
+const events={init:'发起',reply:'回应',help:'求助',act:'操作',offer:'提供',used:'采用',enter:'进入',obstacle:'词障',host:'主持干预',exit:'退出',pause:'技术起止',resume:'技术起止'};
+const names={...events,help:'主动求助',offer:'提供事实',used:'被采用',host:'主持解围',pause:'技术暂停',resume:'技术恢复'};
+const desc={init:'发起话轮，是否自发另记',reply:'回应话轮',help:'主动求助，提示程度另记',act:'操作，渠道另记',offer:'本席提供事实',used:'明确看见同伴采用本席独有事实',obstacle:'明确观察到词汇障碍',host:'主持人帮助本席脱困',exit:'记录退出，保留此前数据',enter:'记录进入'};
+const pad=x=>String(x).padStart(2,'0');
+const time=t=>{const n=Math.floor(t/1000),h=Math.floor(n/3600);return(h?pad(h)+':':'')+pad(Math.floor(n/60)%60)+':'+pad(n%60)};
+const seconds=x=>(x/1000).toFixed(3);
+const options=(items,selected)=>items.map(x=>'<option'+(x===selected?' selected':'')+'>'+x+'</option>').join('');
+const tech=e=>e.key==='pause'||e.key==='resume';
+const checked=e=>!e.pending;
+const $sheet=$('sheet');
+let s=null,size=2,filter=false,raf=0;
+$('observer').innerHTML=options(['O1','O2','O3','O4']);
+$('round').innerHTML=Array.from({length:99},(_,i)=>'<option value="'+(i+1)+'">第 '+(i+1)+' 轮</option>').join('');
+$('stage').innerHTML=options(stages);
+for(const [i,key] of ['init','reply','help','act','offer','used','enter','obstacle','host','exit'].entries()){
+ const b=document.createElement('button');b.id='ev-'+key;b.title=desc[key];b.innerHTML=icon(key)+names[key];b.onclick=()=>record(key);$(i<6?'major':'minor').append(b);
+}
+function status(t){$('sr').textContent=t}
+function note(text=''){$('notice').textContent=text}
+function randomPid(){
+ const alphabet='23456789ABCDEFGHJKLMNPQRSTUVWXYZ',bytes=crypto.getRandomValues(new Uint8Array(8));
+ return 'P-'+Array.from(bytes,b=>alphabet[b%32]).join('');
+}
+function selectSize(n){
+ size=n;for(const b of $('sizes').children)b.setAttribute('aria-pressed',+b.dataset.size===n);
+ $('consent').checked=false;$('start').disabled=true;
+}
+$('sizes').onclick=e=>{const b=e.target.closest('button');if(b)selectSize(+b.dataset.size)};
+$('consent').onchange=()=>$('start').disabled=!$('consent').checked;
+const seat=i=>slots[i]+' 席';
+const active=()=>s.pids.flatMap((pid,i)=>pid?[i]:[]);
+const last=()=>s.rows.at(-1);
+const ended=()=>s.end!==null;
+const trial=()=>s.story+'-'+pad(s.round);
+const elapsed=()=>s.end??(s.max=Math.max(s.max,Date.now()-s.start));
+function start(){
+ if(s||!$('consent').checked)return;
+ const pids=[];while(pids.length<size){const id=randomPid();if(!pids.includes(id))pids.push(id)}
+ s={pids,observer:$('observer').value,start:Date.now(),end:null,max:0,selected:0,rows:[],seq:0,group:0,nextEp:0,story:'列车',round:1,stage:'入口',pending:false,clocks:[]};
+ filter=false;$('consent').checked=false;$('start').disabled=true;
+ document.body.classList.add('live');$('setup').hidden=true;$('privacy').hidden=true;$('work').hidden=false;$('headerBtns').hidden=false;$('foot').hidden=false;
+ note();render();pulse();window.scrollTo(0,0);$('seat0').focus({preventScroll:true});status('已开始计时。默认列车第 1 轮，入口，A 席。');
+}
+$('start').onclick=start;
+// Rebuild elapsed technical time from retained boundaries. No wall date is exported.
+function account(){
+ s.clocks=s.pids.map(()=>({start:null,ms:0}));
+ for(const e of s.rows){
+  const c=s.clocks[e.i];
+  if(e.key==='pause')c.start=e.ms;
+  if(e.key==='resume'&&c.start!==null){c.ms+=e.ms-c.start;c.start=null}
+  e.pause=c.ms+(c.start===null?0:e.ms-c.start);
+ }
+}
+const held=i=>s.clocks[i].start!==null;
+function clock(){
+ if(!s)return;
+ const ms=elapsed(), c=s.clocks[s.selected],p=c.ms+(c.start===null?0:ms-c.start);
+ for(const [id,v] of [['wall',ms],['lost',p],['net',ms-p]]){
+  const label=time(v);if($(id).textContent===label)continue;
+  $(id).textContent=label;
+  $(id).style.fontSize=label.length>5?'clamp(15px,4.5vw,24px)':'';
+ }
+}
+function pulse(){cancelAnimationFrame(raf);if(!s)return;clock();if(!ended()&&!document.hidden)raf=requestAnimationFrame(pulse)}
+document.addEventListener('visibilitychange',pulse);window.addEventListener('pageshow',pulse);
+function blank(i,key,ms){
+ const row={id:++s.seq,g:s.group,i,key,ms,pause:0,trial:trial(),stage:s.stage,channel:'',function:'',episode:'',initiated:'',level:'',cause:'',used:'',pending:false,related:[]};
+ if(key==='obstacle')row.episode='E'+String(++s.nextEp).padStart(3,'0');
+ if(key==='used')row.used='1';
+ return row
+}
+function record(key){
+ if(!s||ended()||!desc[key]||(held(s.selected)&&!['host','exit'].includes(key)))return;
+ s.group++;
+ const e=blank(s.selected,key,elapsed());e.pending=s.pending;s.pending=false;s.rows.push(e);
+ note();render();status(seat(e.i)+names[key]+(e.pending?'，待核，不导出':'，已记录'));
+}
+function pause(all){
+ if(!s||ended())return;
+ const ids=all?active():[s.selected],pauseNow=ids.some(i=>!held(i)),ms=elapsed();s.group++;
+ for(const i of ids)if(held(i)!==pauseNow)s.rows.push(blank(i,pauseNow?'pause':'resume',ms));
+ note();render();status((all?'全场':seat(s.selected))+(pauseNow?'技术暂停':'技术恢复'));
+}
+$('pauseAll').onclick=()=>pause(true);$('pauseOne').onclick=()=>pause(false);
+function contextChange(){
+ if(!s||ended())return;s.round=+$('round').value;s.stage=$('stage').value;s.pending=false;
+ note();render();status(trial()+'，'+s.stage);
+}
+$('round').onchange=$('stage').onchange=contextChange;
+function trip(next){
+ if(!s||ended()||next===s.story)return;
+ s.rounds??={};s.rounds[s.story]={stage:s.stage,round:s.round};
+ s.story=next;s.stage=s.rounds[next]?.stage??(next==='潮汐邮局'?'回家':'入口');s.round=s.rounds[next]?.round??1;
+ s.pending=false;note();render();status('已切换 '+trial()+'，'+s.stage);
+}
+$('train').onclick=()=>trip('列车');$('mail').onclick=()=>trip('潮汐邮局');
+function select(i){
+ if(!s||!s.pids[i])return;s.selected=i;note();render();status('已选'+seat(i)+(held(i)?'，暂停中':''));
+}
+$('maybe').onclick=()=>{s.pending=!s.pending;note();render();status(s.pending?'下一条只暂记，待核不导出':'下一条按明确观测记录')};
+function undo(){
+ if(!s||!last()||ended())return;
+ const e=last();s.rows=s.rows.filter(x=>x.g!==e.g);removeOrphans();status('撤销成功');
+ s.pending=false;note('已撤销 '+time(e.ms)+' 的'+names[e.key]+(tech(e)?'操作，暂停时间已重算':''));render();
+}
+$('undo').onclick=undo;
+function setQuick(key,v){
+ const e=last();if(!e||tech(e)||ended())return;
+ if(key==='partner'){
+  const j=Number(v);if(e.key!=='used'||j===e.i||!s.pids[j])return;
+  e.related=e.related.includes(j)?e.related.filter(i=>i!==j):[...e.related,j];
+ }else e[key]=e[key]===v?'':v;
+ if(e.key==='used'&&key==='used')e.used='1';
+ renderLast();renderList();status('已更新'+seat(e.i)+'的'+names[e.key]);
+}
+function chips(k,pairs,sel){
+ return pairs.map(([v,title])=>'<button data-field="'+k+'" data-v="'+v+'" aria-pressed="'+(sel===v)+'">'+title+'</button>').join('');
+}
+function quick(k,pairs,e){return chips(k,pairs,e[k])}
+$('quick').onclick=ev=>{const b=ev.target.closest('button[data-field]');if(b)setQuick(b.dataset.field,b.dataset.v)};
+const levelPairs=[['0','无提示'],['1','1 词'],['2','2 句'],['3','3 详']];
+const initiative=[['1','自发'],['0','非自发']];
+function renderLast(){
+ const e=last(),b=$('lastBtn'),q=$('quick');
+ $('latest').classList.toggle('pending',!!e?.pending);$('undo').disabled=!e||ended();b.disabled=!e;
+ if(!e){b.removeAttribute('aria-label');b.textContent='点上方事件，立即记时';q.innerHTML='<span class="smallnote">「被采用」记在独有事实的提供者席下。</span>';return}
+ b.innerHTML=(e.pending?'<span class="flag">待核</span>':icon('tick','done'))+'<span>'+slots[e.i]+' · '+names[e.key]+'</span><span class="lastStamp">'+time(e.ms)+'</span>'+icon('right');
+ b.setAttribute('aria-label','补记上一条，'+seat(e.i)+names[e.key]+' '+time(e.ms)+(e.pending?' 待核':''));
+ if(tech(e)){q.innerHTML='<span class="smallnote">'+(s.rows.filter(x=>x.g===e.g).length>1?'多席同时操作 · ':'')+'技术暂停独立计时，不推断语言障碍。</span>';return}
+ if(e.key==='help'||e.key==='obstacle'){
+  q.innerHTML='<small>最高</small>'+quick('level',levelPairs,e);
+ }else if(e.key==='used'){
+  q.innerHTML='<small>谁用了 '+slots[e.i]+' 的事实</small>'+active().filter(j=>j!==e.i).map(j=>
+   '<button data-field="partner" data-v="'+j+'" aria-label="关联采用者 '+seat(j)+'，仅供撤回" aria-pressed="'+e.related.includes(j)+'">'+slots[j]+' 席</button>').join('');
+ }
+ else{
+  q.innerHTML=quick('channel',channels.map(v=>[v,v]),e)
+  +(['init','reply'].includes(e.key)?'<span class="sep"></span>'+quick('initiated',initiative,e):'<button id="extra">补记 '+icon('right')+'</button>');
+  if($('extra'))$('extra').onclick=()=>edit(e.id);
+ }
+}
+$('lastBtn').onclick=()=>{if(last())edit(last().id)};
+function historyHTML(flag){
+ const rows=flag?s.rows.filter(e=>e.pending):s.rows;
+ if(!rows.length)return '<div class="empty">'+icon('note')+'<b>'+(flag?'没有待核记录':'还没有事件')+'</b><small>'+(flag?'明确观测会出现在全部记录里。':'选席后点事件，可随时补记。')+'</small></div>';
+ return [...rows].reverse().map(e=>{
+  const fields=[e.trial,e.stage,e.channel,e.function,e.episode,e.initiated==='1'?'自发':e.initiated==='0'?'非自发':'',e.level!==''?'提示 '+e.level:'',e.cause,e.used==='1'?'已采用':e.used==='0'?'未采用':''].filter(Boolean);
+  return '<button class="item'+(e.pending?' pending':'')+'" data-id="'+e.id+'"><span class="seat">'+slots[e.i]+'</span><span class="label"><span>'+names[e.key]+(e.pending?'<span class="flag">待核</span>':'')+'</span><small>'+fields.join(' · ')+'</small></span><time>'+time(e.ms)+'</time>'+icon('right')+'</button>'
+ }).join('');
+}
+function counts(){const n=s.rows.filter(checked).length;return n+' 条实见 · '+(s.rows.length-n)+' 条待核'}
+const pocket=matchMedia('(max-width:760px)');
+pocket.addEventListener('change',()=>{if(s)renderList()});
+function renderList(){
+ $('total').textContent=s.rows.length;$('summary').textContent=counts();
+ $('filter').setAttribute('aria-pressed',filter);
+ $('historyRows').innerHTML=pocket.matches&&!ended()?'':historyHTML(filter);
+}
+$('filter').onclick=()=>{filter=!filter;renderList()};
+$('historyRows').onclick=ev=>{const b=ev.target.closest('[data-id]');if(b)edit(+b.dataset.id)};
+function render(){
+ if(!s)return;
+ account();clock();const i=s.selected,paused=held(i),done=ended();
+ $('ticket').classList.toggle('hold',paused&&!done);$('wallLbl').textContent=done?'已结束':'墙钟';
+ $('pauseLbl').textContent=slots[i]+' · 技术暂停';$('netLbl').textContent=slots[i]+' · 净时长';
+ $('work').classList.toggle('ended',done);$('endBand').hidden=!done;
+ if(done)$('endBand').textContent=active().some(held)?'已结束，未恢复的技术暂停保持开放，未生成恢复事件。':'已结束。可核对明细、补记、删除和导出。';
+ $('train').setAttribute('aria-pressed',s.story==='列车');$('mail').setAttribute('aria-pressed',s.story==='潮汐邮局');
+ $('stage').value=s.stage;$('round').value=s.round;
+ for(const [j,pid] of s.pids.entries()){
+  let b=$('seat'+j);if(!b){b=document.createElement('button');b.id='seat'+j;b.onclick=()=>select(j);$('seats').append(b)}
+  b.className=!pid?'withdrawn':held(j)?'paused':'';
+  b.disabled=!pid;b.setAttribute('aria-pressed',i===j);
+  b.setAttribute('aria-label',seat(j)+(pid?(held(j)?' 技术暂停中 ':' ')+pid:' 已撤回'));
+  b.innerHTML='<b>'+slots[j]+(pid&&held(j)?' 暂停':' 席')+'</b><span class="mono">'+(pid?'··'+pid.slice(-4):'已撤回')+'</span>';
+ }
+ $('who').classList.toggle('paused',paused);
+ $('who').textContent=seat(i)+(paused?(s.pending?'暂停 · 下条待核':'暂停 · 可记解围或退出'):(s.pending?' · 下条仅暂记':' · 明确观测'));
+ $('maybe').setAttribute('aria-pressed',s.pending);$('maybe').textContent=s.pending?'取消待核':'下条待核';
+ for(const k of Object.keys(desc))$('ev-'+k).disabled=done||paused&&!['host','exit'].includes(k);
+ const all=active().every(held);
+ for(const [el,scope,resume] of [[$('pauseOne'),seat(i),paused],[$('pauseAll'),'全场',all]]){
+  el.className=resume?'resume':'';el.innerHTML=icon(resume?'play':'pause')+scope+(resume?'恢复':'技术暂停');
+ }
+ renderLast();renderList();
+}
+
+function clearPanel(){
+ $('modalTitle').textContent='';$('modalBody').replaceChildren();$('modalFoot').replaceChildren();
+}
+function closePanel(){if($sheet.open)$sheet.close();clearPanel()}
+$('close').onclick=closePanel;
+$sheet.addEventListener('cancel',ev=>{ev.preventDefault();closePanel()});
+function modal(title,body,buttons=''){
+ $('modalTitle').textContent=title;$('modalBody').innerHTML=body;$('modalFoot').innerHTML=buttons;
+ if(!$sheet.open)$sheet.showModal();
+ $sheet.scrollTop=0;$('close').focus({preventScroll:true});
+}
+function bind(id,fn){$(id).onclick=fn}
+function historyPanel(pendingOnly=false){
+ modal('现场记录 · '+s.rows.length,'<div class="between"><span class="sub">'+counts()+'</span><button id="filterSheet" aria-pressed="'+pendingOnly+'">只看待核</button></div><div class="historyList" id="allRows">'+historyHTML(pendingOnly)+'</div><small>点开一条补记。发言不等于掌握。等待或断线不自动记作词障。</small>');
+ bind('filterSheet',()=>historyPanel(!pendingOnly));
+ $('allRows').onclick=ev=>{const b=ev.target.closest('button[data-id]');if(b)edit(+b.dataset.id,()=>historyPanel(pendingOnly))};
+}
+$('historyTop').onclick=()=>historyPanel();
+function fmt(e){return '<b>'+seat(e.i)+' · '+names[e.key]+'</b>　'+e.trial+' · '+e.stage+'<br>墙钟 '+seconds(e.ms)+' 秒　技术暂停 '+seconds(e.pause)+' 秒<br>净时长 '+seconds(e.ms-e.pause)+' 秒'}
+function edit(id,back=closePanel){
+ const e=s.rows.find(r=>r.id===id);
+ if(!e)return back();
+ if(tech(e)){
+  const actions=s.rows.filter(r=>r.i===e.i&&tech(r)),idx=actions.indexOf(e),peer=actions[idx+(e.key==='pause'?1:-1)];
+  modal('技术计时','<div class="info">'+fmt(e)+'</div><p>'+(peer?'对应'+names[peer.key]+'在 '+seconds(peer.ms)+' 秒。':ended()?'本席结束前未记录恢复。':'尚未恢复，本席的技术暂停仍在累计。')+'</p><p class="smallnote">删除只影响本席。已有对应起止时一并移除，后续累计暂停秒自动重算。</p>',
+  '<button id="eraseEvent" class="danger">删除本席'+(peer?'这段':'本次')+'暂停</button><button class="primary" id="ok">返回</button>');
+  bind('ok',back);bind('eraseEvent',()=>confirmModal('删除本席暂停？','将重新计算这席后续记录的累计暂停秒。','确认删除',()=>{
+   s.rows=s.rows.filter(r=>r!==e&&r!==peer);note('已删除本席暂停并重算');render();back();
+  },()=>edit(id,back)));
+  return;
+ }
+ const draft={...e,related:e.related.slice()};
+ const episodes=[...new Set(s.rows.filter(a=>a.key==='obstacle'&&a.trial===e.trial&&a.episode&&a.id!==id&&!a.pending&&(e.key!=='obstacle'||a.i===e.i)).map(a=>a.episode))];
+ if(e.episode&&!episodes.includes(e.episode))episodes.unshift(e.episode);
+ const epopts=episodes.map(code=>{
+  const origin=s.rows.find(r=>r.episode===code&&r.key==='obstacle');
+  return '<option value="'+code+'" '+(e.episode===code?'selected':'')+'>'+code+(origin?' · '+seat(origin.i)+' · '+time(origin.ms):'')+'</option>';
+ }).join('');
+ function field(key,label,choices){
+  return '<fieldset><legend>'+label+'</legend><div class="pick" id="field-'+key+'">'+chips(key,choices,e[key])+'</div></fieldset>';
+ }
+ function dropdown(k,title,vals){
+  return '<div class="field"><label for="edit-'+k+'">'+title+'</label><select id="edit-'+k+'">'+options(vals,draft[k])+'</select></div>';
+ }
+ const related=active().filter(j=>j!==e.i).map(j=>'<button data-rel="'+j+'" aria-pressed="'+e.related.includes(j)+'">'+seat(j)+'</button>').join('');
+ modal('核对与补记','<div class="info">'+fmt(e)+'</div>'+
+  '<div class="pick" id="fact"><button data-p="0" aria-pressed="'+!e.pending+'">明确观测</button><button data-p="1" aria-pressed="'+e.pending+'">推测 · 待核</button></div>'+
+  '<small>待核整条不导出。没看到的细节留空，已选项再点一次可取消。</small>'+
+  (e.key==='used'?'<div class="info warn">这条表示同伴确实使用了 '+slots[e.i]+' 的独有事实，used 记 1。若仅见提供，请删除并改记「提供事实」。</div>':'')+
+  field('channel','渠道',channels.map(x=>[x,x]))+
+  field('initiated','无指定、非照读的自发话轮',[['1','是 · 自发'],['0','否 · 指定或照读']])+
+  field('level','本次最高提示程度',levelPairs)+
+  (e.key==='used'?'':field('used','本席独有事实被同伴使用',[['1','明确采用'],['0','确认未用']]))+
+  dropdown('function','沟通功能',['',...topics])+dropdown('cause','经本人确认的原因 · 未问留空',['',...causes])+
+  (episodes.length?'<div class="field"><label for="edit-episode">同题障碍码 · '+(e.key==='obstacle'?'同人同词沿用':'仅关联明确相关的回应或操作')+'</label><select id="edit-episode">'+(e.key==='obstacle'?'':'<option value="">未关联</option>')+epopts+(e.key==='obstacle'?'<option value="NEW">另开新码</option>':'')+'</select></div>':'')+
+  (related?'<fieldset><legend>直接关联的其他席位 · 可多选</legend><div class="pick" id="relations">'+related+'</div><small>只供本页撤回时连带删除，不写入 CSV。</small></fieldset>':'')+
+  '<div class="between"><label for="editStage">事件阶段</label><select id="editStage">'+options(stages,e.stage)+'</select></div>',
+  '<button class="danger" id="eraseEvent">删这条</button><button id="cancelEdit">取消</button><button class="primary grow" id="apply">保存补记</button>');
+ $('fact').onclick=ev=>{const b=ev.target.closest('button');if(b){draft.pending=b.dataset.p==='1';for(const a of $('fact').children)a.setAttribute('aria-pressed',a===b)}};
+ for(const k of ['channel','initiated','level','used']){
+  const bar=$('field-'+k);if(!bar)continue;
+  bar.onclick=ev=>{const b=ev.target.closest('button');if(!b)return;draft[k]=draft[k]===b.dataset.v?'':b.dataset.v;for(const a of bar.children)a.setAttribute('aria-pressed',a.dataset.v===draft[k])};
+ }
+ if($('relations'))$('relations').onclick=ev=>{
+  const b=ev.target.closest('button');if(!b)return;const j=+b.dataset.rel;
+  if(draft.related.includes(j))draft.related=draft.related.filter(x=>x!==j);else draft.related.push(j);
+  b.setAttribute('aria-pressed',draft.related.includes(j));
+ };
+ bind('cancelEdit',back);
+ bind('apply',()=>{
+  draft.function=$('edit-function').value;draft.cause=$('edit-cause').value;
+  draft.stage=$('editStage').value;const code=$('edit-episode')?.value??'';
+  draft.episode=code==='NEW'?'E'+String(++s.nextEp).padStart(3,'0'):code;
+  if(e.key==='obstacle'&&e.episode!==draft.episode&&!s.rows.some(a=>a!==e&&a.key==='obstacle'&&a.episode===e.episode)){
+   for(const a of s.rows)if(a.episode===e.episode)a.episode=draft.episode;
+  }
+  Object.assign(e,draft);note('补记已保存 · '+seat(e.i)+names[e.key]+(e.pending?'，仍待核':''));
+  render();back();
+ });
+ bind('eraseEvent',()=>confirmModal('删除这条记录？','仅移除此事件。失去来源的关联码会清除。','删除记录',()=>{
+  s.rows=s.rows.filter(x=>x!==e);removeOrphans();note('已删除记录');render();back();
+ },()=>edit(id,back)));
+}
+function removeOrphans(){
+ const valid=new Set(s.rows.filter(e=>e.key==='obstacle').map(e=>e.episode));
+ for(const e of s.rows)if(e.episode&&!valid.has(e.episode))e.episode='';
+}
+function confirmModal(title,text,label,action,cancel=closePanel){
+ modal(title,'<p>'+text+'</p>','<button id="cancelAction">取消</button><button id="confirmAction" class="danger fill grow">'+label+'</button>');
+ bind('confirmAction',action);bind('cancelAction',cancel);
+}
+function finish(){
+ s.end=elapsed();s.pending=false;
+ filter=false;render();pulse();closePanel();note();status('计时已结束，请核对和导出。');
+}
+function relatedRemoval(i){
+ const direct=e=>e.i===i||e.related.includes(i);
+ const codes=new Set(s.rows.filter(e=>direct(e)&&e.episode).map(e=>e.episode));
+ return s.rows.filter(e=>direct(e)||codes.has(e.episode));
+}
+function withdraw(i){
+ const remove=new Set(relatedRemoval(i)),remain=active().length-1;
+ confirmModal('撤回 '+seat(i)+'？',
+  '将永久删除该匿名码及 '+remove.size+' 条记录，含明确关联席位和同障碍码的记录。'+(remain<2?'不足两人，本场会停止。':'')+
+  '<br><br>本页无法召回已下载或复制的文件。请按原流程清理外部副本及未标注的关联行。','确认撤回',()=>{
+   s.rows=s.rows.filter(e=>!remove.has(e));s.pids[i]=null;s.pending=false;filter=false;
+   if(!remain){reset();return}
+   if(s.selected===i)s.selected=active()[0];
+   if(remain<2&&!ended())finish();else{render();closePanel()}
+   note('已撤回，删除 '+remove.size+' 条关联记录。请复核已导出的副本。');
+   $('sr').textContent='已删除撤回记录';
+ },manage);
+}
+function manage(){
+ const list=active().map(i=>'<div class="between"><div><b>'+seat(i)+'</b>　<span class="mono">'+s.pids[i]+'</span><br><small>'+s.rows.filter(e=>e.i===i).length+' 条'+(held(i)?' · 暂停中':'')+'</small></div><button data-withdraw="'+i+'" class="danger">撤回 '+slots[i]+'</button></div>').join('');
+ modal('管理本场 · '+s.observer,'<p class="smallnote">匿名码供本人自持、撤回和另表核对。勿填姓名或账号。「退出」只记一次离场。撤回会删记录。</p>'+list+'<hr>'+
+ '<p class="smallnote">技术暂停按席累计。全场按钮在有人计时时暂停其余席，全部暂停后可一起恢复。切题卡不重置时间。</p>'+
+ '<p class="smallnote">切换应用仍按墙钟计时。离开、刷新或关闭后没有自动恢复。请在离开前手动导出。</p>',
+ '<button id="clear" class="danger">'+icon('erase')+'清空本场</button>'+(ended()?'<button class="primary" id="exportNow">核对导出</button>':'<button id="end" class="primary">'+icon('stop')+'结束计时</button>'));
+ for(const b of $sheet.querySelectorAll('[data-withdraw]'))b.onclick=()=>withdraw(+b.dataset.withdraw);
+ bind('clear',()=>confirmModal('清空本场？','将清除本页全部记录、待核项、匿名码和时钟，不可撤销。请自行处理已经导出或复制的副本。','确认清空',reset,manage));
+ if(ended())bind('exportNow',exportPanel);else bind('end',()=>confirmModal('结束本场计时？','此后只能核对、补记、删除和导出。如果仍处于技术暂停，末条暂停将保持开放，不补记恢复事件。','结束计时',finish,manage));
+}
+bind('manage',manage);
+function escapeCsv(value){
+ let str=String(value??'');
+ if(/^[\s]*[=+\-@\t\r\n]/.test(str))str="'"+str;
+ return '"'+str.replaceAll('"','""')+'"';
+}
+function csv(){
+ const known=new Set(s.rows.filter(e=>!e.pending&&e.key==='obstacle').map(e=>e.episode));
+ return '\uFEFF'+[header,...s.rows.filter(checked).map(e=>[
+  s.pids[e.i],e.trial,e.stage,seconds(e.ms),seconds(e.pause),events[e.key],e.channel,e.function,known.has(e.episode)?e.episode:'',e.initiated,e.level,e.cause,e.used,s.observer
+ ])].map(row=>row.map(escapeCsv).join(',')).join('\r\n')+'\r\n';
+}
+function exportPanel(){
+ const n=s.rows.filter(checked).length,hold=active().some(held);
+ modal('导出行为表','<div class="info"><b>'+counts()+'</b><br>只导出 '+n+' 行明确观测，14 列，UTF-8 BOM。</div>'+
+ (s.rows.length>n?'<button id="reviewPending">核对待核项 · '+(s.rows.length-n)+'</button>':'')+
+ (hold?'<p class="info warn">技术暂停尚未闭合，最后一段只有起点。请勿自行推断恢复时刻。</p>':'')+
+ (!ended()?'<small>本场仍在计时，导出的是当前记录。需要结束时请到「管理」。</small>':'')+
+ '<p class="smallnote">仅手动保存。复制后系统剪贴板可能保留内容。若有撤回，请同步清理旧副本。</p>'+
+ '<div id="copyStatus" role="status"></div><pre id="copyView" tabindex="0" aria-label="可选择复制的行为表" hidden></pre>',
+ '<button id="copy" '+(n?'':'disabled')+'>'+icon('copy')+'复制 CSV</button><button id="download" class="primary grow" '+(n?'':'disabled')+'>'+icon('save')+'下载 CSV</button>');
+ if($('reviewPending'))bind('reviewPending',()=>historyPanel(true));
+ bind('download',()=>{
+  const file=new Blob([csv()],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(file);
+  const a=document.createElement('a');a.href=url;a.download='MirAi-行为-'+s.observer+'-'+s.pids.find(Boolean).slice(-4)+'.csv';a.hidden=true;
+  document.body.append(a);a.click();a.remove();URL.revokeObjectURL(url);
+  $('copyStatus').textContent='已请求下载，请核对保存结果。若设备不支持下载，可复制 CSV。';
+ });
+ bind('copy',async()=>{
+  const target=$('copyStatus'),el=$('copyView'),text=csv();
+  const manual=()=>{
+   if(!el.isConnected||!$sheet.open)return;
+   el.hidden=false;el.textContent=text;
+   const selection=getSelection(),range=document.createRange();range.selectNodeContents(el);selection.removeAllRanges();selection.addRange(range);
+   target.textContent='已选中表格，请用系统复制或 Ctrl / ⌘ C。';
+  };
+  try{
+   if(!navigator.clipboard?.writeText)return manual();
+   await navigator.clipboard.writeText(text);if(target.isConnected)target.textContent='已复制 CSV。请只粘贴到受控的本地文件。';
+  }catch{manual()}
+ });
+}
+bind('save',exportPanel);
+function reset(){
+ cancelAnimationFrame(raf);raf=0;s=null;filter=false;closePanel();
+ document.body.classList.remove('live');$('work').hidden=true;$('setup').hidden=false;$('foot').hidden=true;$('headerBtns').hidden=true;$('privacy').hidden=false;
+ for(const id of ['seats','historyRows','summary','quick','sr','notice','who','pauseAll','pauseOne'])$(id).replaceChildren();
+ for(const id of ['wall','lost','net'])$(id).textContent='00:00';
+ $('total').textContent='0';$('wallLbl').textContent='墙钟';$('netLbl').textContent='净时长';$('pauseLbl').textContent='技术暂停';
+ $('lastBtn').textContent='点上方事件，立即记时';$('lastBtn').removeAttribute('aria-label');
+ $('round').selectedIndex=$('stage').selectedIndex=$('observer').selectedIndex=0;
+ $('train').setAttribute('aria-pressed','true');$('mail').setAttribute('aria-pressed','false');
+ $('maybe').setAttribute('aria-pressed','false');$('maybe').textContent='下条待核';
+ $('work').classList.remove('ended');$('latest').classList.remove('pending');$('ticket').classList.remove('hold');$('filter').setAttribute('aria-pressed',false);
+ for(const k of Object.keys(desc))$('ev-'+k).disabled=false;
+ $('endBand').hidden=true;$('endBand').textContent='';$('who').classList.remove('paused');$('lastBtn').disabled=true;$('undo').disabled=true;
+ selectSize(2);window.scrollTo(0,0);
+}
+window.addEventListener('pagehide',reset);
+window.addEventListener('beforeunload',e=>{if(s&&s.rows.length){e.preventDefault();e.returnValue=''}});
+document.addEventListener('keydown',e=>{
+ if(!s||$sheet.open||e.repeat||e.isComposing||e.altKey||e.target.matches('select,input,textarea,[contenteditable]'))return;
+ const k=e.key.toLowerCase();
+ if((e.ctrlKey||e.metaKey)&&k==='z'&&!e.shiftKey){e.preventDefault();undo();return}
+ if(e.ctrlKey||e.metaKey||e.shiftKey)return;
+ if(/^[1-4]$/.test(k)){select(+k-1);e.preventDefault();return}
+ if(ended())return;
+ const hot={f:'init',r:'reply',h:'help',a:'act',u:'used',g:'offer',w:'obstacle',m:'host'};
+ if(Object.hasOwn(hot,k)){e.preventDefault();record(hot[k])}
+ else if(k==='p'){e.preventDefault();pause(false)}
+});
+reset();
+})();
+</script>
+</body>
+</html>

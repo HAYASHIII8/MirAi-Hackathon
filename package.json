@@ -5,6 +5,10 @@
   "workspaces": ["shared", "web", "server", "content", "ai", "tests"],
   "engines": { "node": ">=24.12" },
   "scripts": {
+    "doctor": "node scripts/doctor.mjs",
+    "setup": "npm ci --include=dev --ignore-scripts && npm run doctor",
+    "setup:browser": "playwright install chromium",
+    "setup:cloud": "npm --prefix cloudflare/tools ci --include=dev --ignore-scripts --no-audit --no-fund",
     "dev": "node run.mjs",
     "start": "node server/index.ts",
     "server": "node server/index.ts",
@@ -13,6 +17,12 @@
     "build": "npm run typecheck && vite build",
     "test": "node --test \"{tests,server,ai,content,shared}/**/*.{test.ts,qa.mjs,test.mjs}\" tests/network.mjs tests/v2.mjs tests/social.mjs",
     "test:worker": "node tests/worker-local.mjs",
+    "test:playtest": "node tests/worker-local.mjs --playtest",
+    "test:story": "node scripts/story-check.mjs",
+    "test:dev": "node tests/dev-smoke.mjs",
+    "test:workshop": "node tests/workshop.mjs",
+    "check:repo": "node tests/watch.mjs && node scripts/check-handoff.mjs",
+    "check:cloud": "npm run build && npm run test:worker && npm run test:playtest && npm --prefix cloudflare/tools run preview:play",
     "test:ui": "node --test tests/ui.mjs",
     "verify": "npm run build && npm test && npm run test:ui"
   },

@@ -21,7 +21,7 @@ export default defineConfig({
     moduleParsed(info) {
       const id = info.id.replaceAll('\\','/')
       const base = resolve('.').replaceAll('\\','/') + '/'
-      if (id.startsWith(base) && /^(ai|content|server|local-nexus|tests|docs)\//i.test(id.slice(base.length))) {
+      if (id.startsWith(base) && /^(ai|content|server|local-nexus|tests|docs|scripts|research|cloudflare|worker)\//i.test(id.slice(base.length))) {
         this.error('Private module cannot be bundled for players: ' + info.id)
       }
     }

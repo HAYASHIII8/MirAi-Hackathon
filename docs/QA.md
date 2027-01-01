@@ -1,13 +1,52 @@
-# 可重复验证
+# 验证矩阵
 
-使用 Node.js 26、与锁文件相符的依赖和 Playwright Chromium。运行 npm run verify，覆盖构建、服务端规则、多人消息和两个独立浏览器上下文。可用 QA_STORY=1 扩展完整故事、十二题短句与四个章后情境，QA_DUPLICATE=1 检查重复标签页。每次使用临时身份、合成媒体和回环端口。不要连接正在运行的玩家档。
+所有命令从仓库根目录执行。使用[新机安装](SETUP.md)推荐的 Node 版本，在测试目录新建角色。请先停掉旧的测试任务，尤其不要让两个构建同时写同一个 `dist`。首次安装需要网络，普通测试和云端模拟都无需生产账号。
 
-## 可选的本地 Worker 验证
+## 新机完整验收顺序
 
-先 npm run build。在已有 Miniflare 5、workerd 与 Chromium 的环境执行 npm run test:worker。运行时需能通过 Node 模块查找解析 miniflare，可用进程级 NODE_PATH 指向已安装的工具依赖目录。测试使用临时 SQLite 数据、临时随机值和本机服务绑定，不需要登录或提供任何生产秘密。
+```sh
+npm run setup
+npm run setup:browser
+npm run test:dev
+npm run verify
+npm run test:story
+npm run test:workshop
+npm run check:repo
+```
 
-普通 tsconfig 覆盖 TypeScript；Worker 和 Pages 的 JavaScript 需另用 TypeScript 的 allowJs、checkJs 和对应 Workers 类型检查。
+| 改动或问题 | 命令 | 具体能证明什么 |
+| --- | --- | --- |
+| 新电脑、依赖或端口 | `npm run doctor` | 版本、锁定依赖、SQLite、Vite、保存权限和端口提示。端口占用是提示，启动时仍需处理 |
+| 开发入口 | `npm run test:dev` | 用临时目录和回环端口启动 `run.mjs`，检查 /health、两个独立角色建家、加入、准备和进入车站 |
+| 类型或构建 | `npm run typecheck` 或 `npm run build` | 前者检查 TS，后者另产出 `dist`，受 [Vite 边界](../vite.config.ts)约束 |
+| 规则、联机、语音 | `npm test` | Node 规则、网络、历史、权限、恢复。含[到达后主动交互](../tests/interaction.test.ts)和[语音协议](../tests/voice-contract.mjs) |
+| 快速双人 | `npm run test:ui` | 两个 Chromium 上下文经 Vite 预览验证入场、联机、交互和聊天，麦克风使用合成输入 |
+| 常规交付 | `npm run verify` | 顺序执行 build、test、test:ui，失败先看最早的报错 |
+| 故事和身份 | `npm run test:story` | 在上述浏览器流程增加四章十二谜、章后练习、重复标签、记住和重进。等价于在测试子进程启用 `QA_STORY=1` 和 `QA_DUPLICATE=1` |
+| 美术工作台 | `npm run test:workshop` | 对比四章七类场景、首末帧、朝向、宠物、机关完成态和 320 宽布局，不连真实房间 |
+| 交接与隐私 | `npm run check:repo` | 在 Git 工作树中扫描未忽略路径、相对链接、云配置和构建边界。仍应人工审阅暂存区 |
+| 研究模型 | `node research/intent/smoke.mjs` | 单独验证离线实验的例句和拒答。与正式游戏分开 |
 
-## 语音回归
+## 本地云端模拟
 
-Node 和本地 Worker 共用 tests/voice-contract.mjs。使用虚构连接和合成 PCM，核对同时收听、真实接收名单、请求乱序、撤回、频道切换、同号接管及重连。还保留无编号旧客户端的对照。浏览器测试在本地服务暂缓一次真实批准，验证用户取消后不会采集，然后重新主动开麦。不要移除假音频设备参数。
+完成根依赖和 Chromium 安装后执行以下两步。单独的[工具锁文件](../cloudflare/tools/package-lock.json)提供 Wrangler、Miniflare 及对应运行时，当前机器不需要配置 `NODE_PATH`。
+
+```sh
+npm run setup:cloud
+npm run check:cloud
+```
+
+`check:cloud` 构建后依次运行旧入口 `test:worker` 和五语站 `test:playtest`，最后在本机对五语 Worker 做 `--dry-run` 打包。测试在临时环境使用自建密钥、模拟身份、本机 workerd 和 SQLite。两端浏览器走 Pages → 门禁 → 静态资源 → WebSocket → 家园。另测缺配置、越权访问、迁移、冷启动、接管、旧票、私信隔离、语音撤销和限流。该检查不能核实线上项目当前绑定、域名、配额和真实数据。发布先看[部署手册](DEPLOY.md)。
+
+## 手动检查经常遗漏的细节
+
+- [ ] 桌面、平板、320 宽、390 宽和横屏。转屏时保留消息草稿和选区，操作键不被底栏挡住，方向键成组，站牌避开人物。美术工作台只能验证部分绘制，仍应进真实游戏确认点击命中。
+- [ ] 普通话、粤语、英语、日语和韩语都看一遍。菜单语和练习语不同，伙伴的线索不能泄露到自己未调查的界面。
+- [ ] 在首题和第六题点击目标，途中按住 E 不自动调查。停稳后鼠标取消高亮、收起题记，单按一次 E。输入法组合时按键不触发调查。
+- [ ] 全队未满足条件时看不到集合按钮。第一轮、错答归零及下一题刚出现时立即输入两位数字，两个字符都保留，验证一次只交一票。另测途中换案被拒、断线回来、重玩不重复发奖。
+- [ ] 同时收听、快速开关和取消、后台、退出队伍、换人。旧批准不能重开麦。允许真人采集前征得同意，分别记录系统、耳机和浏览器版本，不保存原音频。
+- [ ] 对照[试玩手册](PLAYTEST.md)确认单人预演、动态案件、邮局去返、收藏摆放和重进。浏览器脚本没有覆盖所有这些组合。
+
+## 如何交付问题
+
+保留提交号、浏览器版本、视口、菜单语与练习语、参与人数、可重复步骤、预期与实际结果、失败次数以及用过的临时恢复方式。注明自动化、实机还是线上。附图先移除角色凭据、私信、口令、家园码、真实昵称和系统路径。复现时用临时档，不能把聊天或录音当测试夹具。
